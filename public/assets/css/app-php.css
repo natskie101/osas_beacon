@@ -952,7 +952,6 @@ body[data-role="Administrator"][data-page="users"] .profile-hero__name {
   padding: 13px 15px;
   transform: translateX(-50%);
   border: 1px solid #ead9dc;
-  border-left: 4px solid var(--brand);
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 12px 30px rgba(77, 11, 20, 0.14);
@@ -975,7 +974,6 @@ body[data-role="Administrator"][data-page="users"] .profile-hero__name {
 }
 .auth-signout-toast--error {
   border-color: #ead9dc;
-  border-left-color: var(--brand);
   background: #fff;
   color: var(--ink);
 }
@@ -1044,7 +1042,8 @@ body[data-role="Administrator"][data-page="users"] .profile-hero__name {
 .auth-reset-note {
   margin: 0 0 16px;
   padding: 9px 11px;
-  border-left: 2px solid var(--brand);
+  border: 1px solid #ead9dc;
+  border-radius: 6px;
   background: #faf7f7;
   color: #64494c;
   font-size: 11px;
@@ -1718,8 +1717,6 @@ body[data-role="Administrator"] * {
   font-size: 14px;
   line-height: 1.7;
   color: var(--ink-2);
-  border-left: 3px solid var(--brand);
-  padding-left: 13px;
   margin: 0 0 18px;
 }
 .content-detail {
@@ -4243,11 +4240,6 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
 }
 .or-detail-section .content-lede {
   margin: 0;
-  /* No maroon rule line here: .content-lede draws a 3px var(--brand)
-     border-left, which reads as a heavy vertical bar once the summary sits in
-     its own bordered box. */
-  border-left: 0;
-  padding-left: 0;
 }
 .or-detail-section__empty {
   color: var(--muted);
@@ -7082,8 +7074,7 @@ body[data-portal="student"][data-page="events"] .page-head > .badge {
 }
 body[data-portal="student"][data-page="events"] .content-lede {
   margin: 0;
-  padding: 3px 0 3px 13px;
-  border-left: 3px solid var(--brand);
+  padding: 0;
   color: var(--ink-2);
   font-size: 16px;
   line-height: 1.7;
