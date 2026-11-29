@@ -2631,12 +2631,6 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   background: #fff;
   box-shadow: var(--shadow-lg);
 }
-.app-confirm__card::before {
-  content: "";
-  display: block;
-  height: 4px;
-  background: var(--confirm-strong);
-}
 .app-confirm__body {
   padding: 26px 28px 22px;
   text-align: center;
