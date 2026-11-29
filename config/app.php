@@ -32,7 +32,7 @@ return [
     'session' => [
         'name' => env('SESSION_NAME', 'beacon_session'),
         'secure' => filter_var(env('SESSION_SECURE', false), FILTER_VALIDATE_BOOL),
-        'lifetime' => 120 * 60,
+        'lifetime' => (int) env('SESSION_LIFETIME', 15) * 60,
     ],
 
     'remember' => [
