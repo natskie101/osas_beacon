@@ -4048,6 +4048,25 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   height: 100%;
   object-fit: cover;
 }
+.ingo-card__thumb--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line-2);
+}
+.ingo-card__empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  opacity: 0.65;
+}
 .ingo-card__body {
   display: flex;
   flex-direction: column;
@@ -8317,5 +8336,26 @@ body .sr-badge svg {
   }
   body[data-portal="student"] .field > label {
     font-size: 11px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14. Admin dashboard infographics grid and empty state.
+   -------------------------------------------------------------------------- */
+@media (max-width: 560px) {
+  .ingo-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 10px;
+  }
+  .ingo-card__body .cell-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ingo-card__body .cell-actions .btn,
+  .ingo-card__body .cell-actions form,
+  .ingo-card__body .cell-actions form .btn {
+    width: 100%;
+    justify-content: center;
   }
 }

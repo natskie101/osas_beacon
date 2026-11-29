@@ -32,19 +32,31 @@ $errorFor = static fn (string $field): ?string => $errors[$field] ?? null;
 <div class="table-wrap">
     <div class="table-toolbar"><div><div class="panel-title">Current pictures</div><div class="cell-sub">Shown on the student dashboard in upload order</div></div><span class="badge badge--brand">{!! number_format(count($infographics)) !!} pictures</span></div>
     <?php if ($infographics === []): ?>
-        <div class="empty-state"><strong>No pictures yet.</strong><p>The student dashboard shows the default poster until you add one.</p></div>
+        <div class="empty-state">
+            <strong>No attach image yet</strong>
+            <p>Upload a picture above to display it on the student dashboard.</p>
+        </div>
     <?php else: ?>
         <div class="ingo-grid">
             <?php foreach ($infographics as $i => $ingo): $file = $ingo['file'] ?? null; ?>
                 <div class="ingo-card">
-                    <a class="ingo-card__thumb" href="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" target="_blank" rel="noopener">
-                        <img src="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" alt="Dashboard picture {{ $i + 1 }}" loading="lazy">
-                    </a>
+                    <?php if ($file !== null): ?>
+                        <a class="ingo-card__thumb" href="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" target="_blank" rel="noopener">
+                            <img src="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" alt="Dashboard picture {{ $i + 1 }}" loading="lazy">
+                        </a>
+                    <?php else: ?>
+                        <div class="ingo-card__thumb ingo-card__thumb--empty">
+                            <span class="ingo-card__empty-icon">{!! App\Support\Icons::render('image', 24) !!}</span>
+                            <span>No attach image yet</span>
+                        </div>
+                    <?php endif; ?>
                     <div class="ingo-card__body">
-                        <div class="cell-title">{{ $file['original_name'] ?? 'Picture' }}</div>
-                        <div class="cell-sub">{{ format_bytes((int) ($file['size_bytes'] ?? 0)) }} &middot; Added {{ fmt_date((string) $ingo['created_at']) }}</div>
+                        <div class="cell-title">{{ $file['original_name'] ?? 'No attach image yet' }}</div>
+                        <div class="cell-sub">{{ $file !== null ? format_bytes((int) ($file['size_bytes'] ?? 0)) . ' · ' : '' }}Added {{ fmt_date((string) $ingo['created_at']) }}</div>
                         <div class="cell-actions">
-                            <a class="btn btn--ghost btn--sm" href="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" target="_blank" rel="noopener">{!! App\Support\Icons::render('eye', 13) !!} View</a>
+                            <?php if ($file !== null): ?>
+                                <a class="btn btn--ghost btn--sm" href="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/image') !!}" target="_blank" rel="noopener">{!! App\Support\Icons::render('eye', 13) !!} View</a>
+                            <?php endif; ?>
                             <form method="POST" action="{!! url('/admin/infographics/' . (int) $ingo['id'] . '/delete') !!}">
                                 {!! csrf_field() !!}
                                 <button class="btn btn--outline btn--sm" type="submit" data-confirm="Remove this picture from the student dashboard?">{!! App\Support\Icons::render('trash', 13) !!} Delete</button>
