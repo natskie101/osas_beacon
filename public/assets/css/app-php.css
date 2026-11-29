@@ -2617,7 +2617,8 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   --confirm-soft: var(--amber-bg);
   --confirm-line: var(--amber-line);
 }
-.app-confirm--session {
+.app-confirm--session,
+.app-confirm--brand {
   --confirm-strong: var(--brand);
   --confirm-soft: var(--brand-tint);
   --confirm-line: var(--brand-tint-2);
@@ -2634,7 +2635,7 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   content: "";
   display: block;
   height: 4px;
-  background: linear-gradient(90deg, var(--confirm-strong), var(--confirm-soft));
+  background: var(--confirm-strong);
 }
 .app-confirm__body {
   padding: 26px 28px 22px;
