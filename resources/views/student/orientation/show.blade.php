@@ -34,30 +34,28 @@ $contentLabel = match ($contentType) {
     </div>
 </div>
 
-<article class="card panel-card content-article or-detail-sections" style="max-width: 1200px;">
-    <div class="or-detail-row">
-        <section class="or-detail-section or-detail-section--overview">
-            <div class="or-section-label">Summary / Overview</div>
-            <?php if (!empty($module['description'])): ?>
-                <p class="content-lede" style="font-size: 16px;">{{ $module['description'] }}</p>
-            <?php else: ?>
-                <p class="content-lede or-detail-section__empty" style="font-size: 16px;">No summary has been provided for this module.</p>
-            <?php endif; ?>
-        </section>
+<div class="or-detail-stack" style="max-width: 1200px;">
+    <section class="card panel-card or-detail-section or-detail-section--overview">
+        <div class="or-section-label">Summary / Overview</div>
+        <?php if (!empty($module['description'])): ?>
+            <p class="content-lede" style="font-size: 16px;">{{ $module['description'] }}</p>
+        <?php else: ?>
+            <p class="content-lede or-detail-section__empty" style="font-size: 16px;">No summary has been provided for this module.</p>
+        <?php endif; ?>
+    </section>
 
-        <section class="or-detail-section or-detail-section--objectives">
-            <div class="or-section-label">Learning Objectives</div>
-            <?php if ($objectives !== []): ?>
-                <ul class="or-objectives">
-                    <?php foreach ($objectives as $objective): ?><li>{!! App\Support\Icons::render('check', 13) !!} {{ $objective }}</li><?php endforeach; ?>
-                </ul>
-            <?php else: ?>
-                <p class="or-detail-section__empty">No learning objectives have been provided for this module.</p>
-            <?php endif; ?>
-        </section>
-    </div>
+    <section class="card panel-card or-detail-section or-detail-section--objectives">
+        <div class="or-section-label">Learning Objectives</div>
+        <?php if ($objectives !== []): ?>
+            <ul class="or-objectives">
+                <?php foreach ($objectives as $objective): ?><li>{!! App\Support\Icons::render('check', 13) !!} {{ $objective }}</li><?php endforeach; ?>
+            </ul>
+        <?php else: ?>
+            <p class="or-detail-section__empty">No learning objectives have been provided for this module.</p>
+        <?php endif; ?>
+    </section>
 
-    <section class="or-detail-section or-detail-section--media">
+    <section class="card panel-card or-detail-section or-detail-section--media">
         <div class="or-section-label">Media Attachment</div>
         <?php if ($isFileContent && !$isVideo): ?>
             <?php if ($mediaFile !== null): ?>
@@ -96,7 +94,7 @@ $contentLabel = match ($contentType) {
             <?php endif; ?>
         <?php endif; ?>
     </section>
-</article>
+</div>
 
 <div class="or-section-label" style="max-width: 1200px;">Completion Requirement</div>
 <section class="card panel-card or-requirement" style="max-width: 1200px;">
