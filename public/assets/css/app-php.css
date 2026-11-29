@@ -5659,18 +5659,31 @@ body[data-page="support"] .support-attachment__heading {
   line-height: 1.6;
   background: transparent;
   border: 0;
-  color: var(--brand);
+  color: var(--ink);
 }
 .sr-sanction strong {
   font-weight: 800;
-  color: var(--brand);
+  color: var(--red);
+}
+.sr-sanction span {
+  color: var(--ink);
 }
 .sr-sanction--red,
 .sr-sanction--amber,
 .sr-sanction--gray {
   background: transparent;
   border: 0;
-  color: var(--brand);
+  color: var(--ink);
+}
+.sr-sanction--red strong,
+.sr-sanction--amber strong,
+.sr-sanction--gray strong {
+  color: var(--red);
+}
+.sr-sanction--red span,
+.sr-sanction--amber span,
+.sr-sanction--gray span {
+  color: var(--ink);
 }
 .sr-ack {
   margin-top: 24px;
@@ -5927,10 +5940,22 @@ body[data-page="rules"] .sr-sanctions {
   gap: 8px;
   margin-top: 20px;
 }
+body[data-page="rules"] .content-detail,
+body[data-page="rules"] .content-detail p,
+body[data-page="rules"] .content-detail li {
+  color: var(--ink);
+}
 body[data-page="rules"] .sr-sanction {
   padding: 12px 0;
   font-size: 13px;
   line-height: 1.6;
+  color: var(--ink);
+}
+body[data-page="rules"] .sr-sanction strong {
+  color: var(--red);
+}
+body[data-page="rules"] .sr-sanction span {
+  color: var(--ink);
 }
 body[data-page="rules"] .sr-ack {
   margin-top: 24px;
