@@ -3949,6 +3949,43 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   width: 100%;
   height: auto;
 }
+.sd-poster--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  background: #fff;
+}
+.sd-poster--empty .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.sd-poster--empty .empty-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  color: var(--muted);
+  opacity: 0.65;
+}
+.sd-poster--empty strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.sd-poster--empty p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 320px;
+  line-height: 1.5;
+}
 /* Student dashboard infographic carousel — replaces the static poster when
  * the administrator has uploaded pictures. Fixed 16:10 box + object-fit:
  * cover keeps mixed aspect ratios from shifting the layout. The dots reuse
@@ -8357,5 +8394,8 @@ body .sr-badge svg {
   .ingo-card__body .cell-actions form .btn {
     width: 100%;
     justify-content: center;
+  }
+  .sd-poster--empty {
+    min-height: 220px;
   }
 }

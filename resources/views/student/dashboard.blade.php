@@ -73,8 +73,12 @@ $latest = $announcements[0] ?? null;
                     <?php endif; ?>
                 </section>
             <?php else: ?>
-                <section class="sd-poster">
-                    <img src="{!! asset('img/choose-health-poster.svg') !!}" alt="Choose health, not smoke" loading="lazy">
+                <section class="sd-poster sd-poster--empty">
+                    <div class="empty-state">
+                        <span class="empty-state__icon">{!! App\Support\Icons::render('image', 36) !!}</span>
+                        <strong>No attach image yet</strong>
+                        <p>Infographics and campus announcements from OSAS will appear here.</p>
+                    </div>
                 </section>
             <?php endif; ?>
         </div>
