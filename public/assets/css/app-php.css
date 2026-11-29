@@ -4427,6 +4427,46 @@ body[data-portal="admin"] table.data td .identity-cell > .avatar {
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
+/* Expand/collapse control for the player. Same 26px circle as the play
+   button, but a plain translucent chip so it reads as secondary. */
+.or-player__fs {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.or-player__fs:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.or-player__fs:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* The fullscreen target is the .or-player container, which carries the
+   16/9 ratio and the 460px cap from .or-player--video. Left alone, those
+   would letterbox the video into a small box in the middle of the screen,
+   so fullscreen has to drop both and let the box fill the display. */
+.or-player:fullscreen,
+.or-player:-webkit-full-screen {
+  border-radius: 0;
+  aspect-ratio: auto;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+.or-player:fullscreen .or-player--video video,
+.or-player:-webkit-full-screen .or-player--video video {
+  background: #000;
+}
 .or-player__file {
   display: inline-flex;
   align-items: center;
@@ -8068,6 +8108,17 @@ body .sr-badge svg {
   }
   body[data-page="orientation"] .or-player__mock {
     min-height: 190px;
+  }
+  /* Bigger tap targets: 26px circles are below the 44px touch guideline,
+     so grow them and give the control bar more room on phones. */
+  body[data-page="orientation"] .or-player__toggle,
+  body[data-page="orientation"] .or-player__fs {
+    width: 34px;
+    height: 34px;
+  }
+  body[data-page="orientation"] .or-player__controls {
+    gap: 10px;
+    padding: 10px 12px;
   }
 }
 @media (max-width: 560px) {

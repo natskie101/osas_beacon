@@ -80,6 +80,10 @@ $contentLabel = match ($contentType) {
                         <button type="button" class="or-player__toggle" id="moduleVideoToggle" aria-label="Play video"><span class="or-player__glyph" aria-hidden="true"></span></button>
                         <div class="or-player__track" aria-hidden="true"><span id="moduleVideoFill"></span></div>
                         <span class="or-player__clock" id="moduleVideoTime">0:00 / {!! (int) $module['duration_minutes'] !!}:00</span>
+                        <button type="button" class="or-player__fs" id="moduleVideoFs" aria-label="Enter fullscreen" aria-pressed="false">
+                            <span data-fs-icon="enter" aria-hidden="true">{!! App\Support\Icons::render('maximize', 15) !!}</span>
+                            <span data-fs-icon="exit" hidden>{!! App\Support\Icons::render('minimize', 15) !!}</span>
+                        </button>
                     </div>
                 <?php else: ?>
                     <div class="or-player__mock">
@@ -210,6 +214,101 @@ $contentLabel = match ($contentType) {
             if (text) text.textContent = 'Could not verify the video - refresh the page to try again.';
         });
     }
+
+    /* Fullscreen. The container is the fullscreen target so our own controls
+       stay on screen: the timeline here is display-only, which is what keeps
+       the "watch it to the end" rule intact while fullscreen. iOS Safari
+       refuses to fullscreen a plain element, so it falls back to the video
+       element, whose native scrubber the `seeking` clamp below still guards. */
+    var fsBtn = document.getElementById('moduleVideoFs');
+    var player = video.closest ? video.closest('.or-player') : video.parentNode;
+    var fsEnterIcon = fsBtn ? fsBtn.querySelector('[data-fs-icon="enter"]') : null;
+    var fsExitIcon = fsBtn ? fsBtn.querySelector('[data-fs-icon="exit"]') : null;
+
+    function inFullscreen() {
+        return !!(
+            document.fullscreenElement ||
+            document.webkitFullscreenElement ||
+            video.webkitDisplayingFullscreen
+        );
+    }
+
+    function fsSupported() {
+        return !!(
+            player &&
+            (player.requestFullscreen || player.webkitRequestFullscreen || video.webkitEnterFullscreen)
+        );
+    }
+
+    function enterFullscreen() {
+        if (!player) return;
+        // iPhone: requesting fullscreen on a div throws NotSupportedError, so
+        // go straight to the API the OS actually honours.
+        if (/iP(hone|ad|od)/.test(navigator.userAgent) && video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen();
+            return;
+        }
+        if (player.requestFullscreen) {
+            var request = player.requestFullscreen();
+            if (request && request.catch) {
+                request.catch(function () {
+                    if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+                });
+            }
+            return;
+        }
+        if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+        else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    }
+
+    function exitFullscreen() {
+        if (document.exitFullscreen) {
+            var request = document.exitFullscreen();
+            if (request && request.catch) request.catch(function () {});
+            return;
+        }
+        if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+
+    function syncFullscreen() {
+        if (!fsBtn) return;
+        var on = inFullscreen();
+        if (fsEnterIcon) fsEnterIcon.hidden = on;
+        if (fsExitIcon) fsExitIcon.hidden = !on;
+        fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        fsBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+        paint();
+        glyph();
+    }
+
+    function toggleFullscreen() {
+        if (!fsSupported()) return;
+        if (inFullscreen()) exitFullscreen();
+        else enterFullscreen();
+    }
+
+    if (fsBtn) {
+        if (fsSupported()) fsBtn.addEventListener('click', toggleFullscreen);
+        else fsBtn.hidden = true;
+    }
+
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (name) {
+        document.addEventListener(name, syncFullscreen);
+    });
+    ['webkitbeginfullscreen', 'webkitendfullscreen'].forEach(function (name) {
+        video.addEventListener(name, syncFullscreen);
+    });
+
+    // Tapping the video itself toggles fullscreen. The debounce stops a double
+    // tap from entering and immediately leaving again.
+    var lastFsTap = 0;
+    video.addEventListener('click', function () {
+        if (!fsSupported()) return;
+        var now = Date.now();
+        if (now - lastFsTap < 600) return;
+        lastFsTap = now;
+        toggleFullscreen();
+    });
 
     toggle.addEventListener('click', function () {
         if (video.paused || video.ended) video.play();
