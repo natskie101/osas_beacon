@@ -45,7 +45,6 @@
         <?php if ($ticket['status'] !== 'Closed'): ?>
             <section class="card panel-card">
                 <div class="panel-card__head"><div><div class="panel-title">Add a Reply</div><p class="panel-card__sub">Provide more details or answer OSAS.</p></div>{!! App\Support\Icons::render('send', 20) !!}</div>
-                <?php if ($errors !== []): ?><div class="alert alert--danger"><div class="alert__text">{{ reset($errors) }}</div></div><?php endif; ?>
                 <form method="POST" action="{!! url('/student/support/' . $ticket['public_id'] . '/reply') !!}" class="form-grid">
                     {!! csrf_field() !!}
                     <div class="field"><label for="body">Message</label><textarea class="input" id="body" name="body" rows="4" required></textarea></div>

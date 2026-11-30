@@ -27,16 +27,6 @@ $action = $isEdit ? url('/admin/users/' . $target['public_id']) : url('/admin/us
     </div>
 </div>
 
-<?php if ($errors !== []): ?>
-    <div class="alert alert--danger" role="alert">
-        <span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span>
-        <div>
-            <div class="alert__title">Please correct the highlighted fields</div>
-            <div class="alert__text">{{ reset($errors) }}</div>
-        </div>
-    </div>
-<?php endif; ?>
-
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="card form-card" novalidate>
     {!! csrf_field() !!}
     <?php if ($isEdit): ?><input type="hidden" name="_method" value="PUT"><?php endif; ?>

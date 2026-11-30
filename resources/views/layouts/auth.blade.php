@@ -41,6 +41,7 @@ $tagline = 'Student Services Portal for Southway College of Technology';
         </div>
     </div>
 </main>
+@include('partials/flash')
 <div id="toast-root" class="toast-root"></div>
 <script src="{!! asset('js/app.js') !!}"></script>
 </body>

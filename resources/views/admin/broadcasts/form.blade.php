@@ -12,7 +12,6 @@ $action = $isEdit ? url('/admin/broadcasts/' . $broadcast['public_id']) : url('/
     <div><div class="page-head__eyebrow"><a href="{!! url('/admin/broadcasts') !!}">Broadcasts</a> / {!! $isEdit ? 'Edit' : 'Compose' !!}</div><h2 class="page-head__title">{{ $pageTitle }}</h2><p class="page-head__sub">{{ $pageSubtitle }}</p></div>
     <a class="btn btn--ghost" href="{!! $isEdit ? url('/admin/broadcasts/' . $broadcast['public_id']) : url('/admin/broadcasts') !!}">Cancel</a>
 </div>
-<?php if ($errors !== []): ?><div class="alert alert--danger"><span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span><div><div class="alert__title">Please correct the highlighted fields</div><div class="alert__text">{{ reset($errors) }}</div></div></div><?php endif; ?>
 <form class="card form-card" method="POST" action="{{ $action }}">
     {!! csrf_field() !!}<?php if ($isEdit): ?><input type="hidden" name="_method" value="PUT"><?php endif; ?>
     <section class="form-section">

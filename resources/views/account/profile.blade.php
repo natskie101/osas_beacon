@@ -19,26 +19,6 @@ $invalid = static fn (string $field): string => isset($errors[$field]) ? ' input
     </div>
 </div>
 
-<?php if ($errors !== []): ?>
-    <div class="alert alert--danger" role="alert">
-        <span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span>
-        <div>
-            <div class="alert__title">Please correct the highlighted fields</div>
-            <div class="alert__text">{{ reset($errors) }}</div>
-        </div>
-    </div>
-<?php endif; ?>
-
-<?php if (session('profile_success')): ?>
-    <div class="alert alert--success" role="status">
-        <span class="alert__ico">{!! App\Support\Icons::render('checkCircle', 18) !!}</span>
-        <div>
-            <div class="alert__title">Success</div>
-            <div class="alert__text">{{ session('profile_success') }}</div>
-        </div>
-    </div>
-<?php endif; ?>
-
 <form class="card profile-form" method="POST" action="{!! url('/profile') !!}" enctype="multipart/form-data" novalidate>
     {!! csrf_field() !!}
     {!! method_field('PUT') !!}

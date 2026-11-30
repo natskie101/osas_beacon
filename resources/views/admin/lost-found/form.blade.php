@@ -10,7 +10,6 @@ $errorFor = static fn (string $field): ?string => $errors[$field] ?? null;
 $invalid = static fn (string $field): string => isset($errors[$field]) ? ' input--error' : '';
 $action = $isEdit ? url('/admin/lost-found/' . $item['public_id']) : url('/admin/lost-found');
 ?><div class="page-head"><div><div class="page-head__eyebrow"><a href="{!! url('/admin/lost-found') !!}">Lost & Found</a> / {!! $isEdit ? 'Edit' : 'Post' !!}</div><h2 class="page-head__title">{{ $pageTitle }}</h2><p class="page-head__sub">{{ $pageSubtitle }}</p></div><a class="btn btn--ghost" href="{!! $isEdit ? url('/admin/lost-found/' . $item['public_id']) : url('/admin/lost-found') !!}">Cancel</a></div>
-<?php if ($errors !== []): ?><div class="alert alert--danger"><span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span><div><div class="alert__title">Please correct the highlighted fields</div><div class="alert__text">{{ reset($errors) }}</div></div></div><?php endif; ?>
 <form class="card form-card" method="POST" action="{{ $action }}" enctype="multipart/form-data">
     {!! csrf_field() !!}<?php if ($isEdit): ?><input type="hidden" name="_method" value="PUT"><?php endif; ?>
     <section class="form-section"><div class="section-title">{!! App\Support\Icons::render('search', 14) !!} Item Details</div>

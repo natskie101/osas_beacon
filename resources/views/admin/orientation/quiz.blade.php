@@ -18,10 +18,6 @@ $errorFor = static fn (string $field): ?string => $errors[$field] ?? null;
     </div>
 </div>
 
-<?php if ($errors !== []): ?>
-    <div class="alert alert--danger" role="alert"><span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span><div><div class="alert__title">Please correct the highlighted fields</div><div class="alert__text">{{ reset($errors) }}</div></div></div>
-<?php endif; ?>
-
 <section class="card form-card">
     <div class="section-title">Quiz Settings</div>
     <form method="POST" action="{!! url('/admin/orientation/' . $module['public_id'] . '/quiz') !!}" class="form-grid form-grid--2">

@@ -586,17 +586,26 @@
       pendingConfirmation = null;
     });
 
+    function dismissToast(toast) {
+      if (!toast || !toast.isConnected) return;
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(-12px) scale(0.97)";
+      window.setTimeout(function () {
+        if (toast.isConnected) toast.remove();
+      }, 200);
+    }
+
     /* Dismiss short-lived status toasts without affecting page layout. */
     document.querySelectorAll("[data-auto-dismiss-toast]").forEach(function (toast) {
       var close = toast.querySelector("[data-dismiss-toast]");
       var timer = window.setTimeout(function () {
-        toast.remove();
-      }, 5000);
+        dismissToast(toast);
+      }, 6000);
 
       if (close) {
         close.addEventListener("click", function () {
           window.clearTimeout(timer);
-          toast.remove();
+          dismissToast(toast);
         });
       }
     });
@@ -794,32 +803,62 @@
     }
 
     /* Toast notification helper */
-    function showToast(message, isError) {
-      var root = document.getElementById("toast-root");
-      if (!root) return;
+    window.showToast = function (message, isError, title) {
+      var container = document.getElementById("toast-popup-container");
+      if (!container) {
+        container = document.createElement("div");
+        container.className = "toast-popup-container";
+        container.id = "toast-popup-container";
+        container.setAttribute("aria-live", "polite");
+        document.body.appendChild(container);
+      }
 
       var toast = document.createElement("div");
-      toast.className = "auth-signout-toast" + (isError ? " auth-signout-toast--error" : "");
+      toast.className = "toast-popup " + (isError ? "toast-popup--danger" : "toast-popup--success");
       toast.setAttribute("role", isError ? "alert" : "status");
 
-      var text = document.createElement("span");
-      text.textContent = message;
+      var iconSvg = isError
+        ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4L12 4Z"/><path d="M12 10v4.5M12 17.4v.2"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>';
 
-      var close = document.createElement("button");
-      close.type = "button";
-      close.className = "auth-signout-toast__close";
-      close.innerHTML = "&times;";
-      close.setAttribute("aria-label", "Dismiss notification");
-      close.addEventListener("click", function () { toast.remove(); });
+      var iconSpan = document.createElement("span");
+      iconSpan.className = "toast-popup__icon";
+      iconSpan.innerHTML = iconSvg;
 
-      toast.appendChild(text);
-      toast.appendChild(close);
-      root.appendChild(toast);
+      var contentDiv = document.createElement("div");
+      contentDiv.className = "toast-popup__content";
 
-      window.setTimeout(function () {
-        if (toast.isConnected) toast.remove();
-      }, 5000);
-    }
+      var titleDiv = document.createElement("div");
+      titleDiv.className = "toast-popup__title";
+      titleDiv.textContent = title || (isError ? "Please correct the highlighted fields" : "Success");
+
+      var textDiv = document.createElement("div");
+      textDiv.className = "toast-popup__text";
+      textDiv.textContent = message;
+
+      contentDiv.appendChild(titleDiv);
+      contentDiv.appendChild(textDiv);
+
+      var closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "toast-popup__close";
+      closeBtn.innerHTML = "&times;";
+      closeBtn.setAttribute("aria-label", "Dismiss message");
+
+      var timer = window.setTimeout(function () {
+        dismissToast(toast);
+      }, 6000);
+
+      closeBtn.addEventListener("click", function () {
+        window.clearTimeout(timer);
+        dismissToast(toast);
+      });
+
+      toast.appendChild(iconSpan);
+      toast.appendChild(contentDiv);
+      toast.appendChild(closeBtn);
+      container.appendChild(toast);
+    };
 
     /* Client-side File Upload Size Pre-check (default 10 MB; override per input with data-max-size-mb) */
     document.querySelectorAll('input[type="file"]').forEach(function (input) {

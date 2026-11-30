@@ -7,7 +7,6 @@ $invalid = static fn (string $field): string => isset($errors[$field]) ? ' input
 $errorFor = static fn (string $field): ?string => $errors[$field] ?? null;
 $types = ['Certificate of Good Moral Character', 'Certificate of Enrollment', 'Certificate of Completion', 'Transcript of Records', 'Student ID Replacement', 'Scholarship Certification', 'Organization Clearance', 'Other OSAS Document'];
 ?><div class="page-head"><div><div class="page-head__eyebrow"><a href="{!! url('/student/document-requests') !!}">Document Requests</a> / New</div><h2 class="page-head__title">{{ $pageTitle }}</h2><p class="page-head__sub">{{ $pageSubtitle }}</p></div><a class="btn btn--ghost" href="{!! url('/student/document-requests') !!}">Cancel</a></div>
-<?php if ($errors !== []): ?><div class="alert alert--danger"><span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span><div><div class="alert__title">Please correct the highlighted fields</div><div class="alert__text">{{ reset($errors) }}</div></div></div><?php endif; ?>
 <form class="card form-card" method="POST" action="{!! url('/student/document-requests') !!}">
     {!! csrf_field() !!}
     <section class="form-section"><div class="section-title">{!! App\Support\Icons::render('printer', 14) !!} Request Details</div><div class="form-grid">

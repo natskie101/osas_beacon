@@ -8399,3 +8399,133 @@ body .sr-badge svg {
     min-height: 220px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   15. Floating top-center error and warning pop-ups (zero page layout shift).
+   -------------------------------------------------------------------------- */
+.toast-popup-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(520px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast-popup {
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(16, 24, 40, 0.16), 0 3px 8px rgba(16, 24, 40, 0.06);
+  animation: toastSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+@keyframes toastSlideDown {
+  from {
+    transform: translateY(-16px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.toast-popup--danger {
+  border-color: #fca5a5;
+  background: #fff;
+}
+.toast-popup--danger .toast-popup__icon {
+  background: #fef2f2;
+  color: var(--red);
+}
+.toast-popup--danger .toast-popup__title {
+  color: var(--red);
+}
+.toast-popup--success {
+  border-color: #86efac;
+  background: #fff;
+}
+.toast-popup--success .toast-popup__icon {
+  background: #f0fdf4;
+  color: var(--green);
+}
+.toast-popup--success .toast-popup__title {
+  color: var(--green);
+}
+.toast-popup__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-top: 1px;
+}
+.toast-popup__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toast-popup__title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+.toast-popup__text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  word-break: break-word;
+}
+.toast-popup__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.toast-popup__close:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  .toast-popup-container {
+    top: 12px;
+    width: calc(100vw - 20px);
+  }
+  .toast-popup {
+    padding: 11px 13px;
+    gap: 10px;
+  }
+  .toast-popup__icon {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+  }
+  .toast-popup__title {
+    font-size: 12.5px;
+  }
+  .toast-popup__text {
+    font-size: 12px;
+  }
+}

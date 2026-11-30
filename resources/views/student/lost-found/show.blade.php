@@ -57,7 +57,6 @@
                     </div>
                     {!! App\Support\Icons::render('shield', 22) !!}
                 </div>
-                <?php if ($errors !== []): ?><div class="alert alert--danger"><div class="alert__text">{{ reset($errors) }}</div></div><?php endif; ?>
                 <?php if (in_array($item['status'], ['Open', 'Unclaimed', 'Claim Pending'], true)): ?>
                     <form method="POST" action="{!! url('/student/lost-found/' . $item['public_id'] . '/claim') !!}" class="form-grid" data-confirm="Submit this ownership claim to OSAS for verification?">
                         {!! csrf_field() !!}

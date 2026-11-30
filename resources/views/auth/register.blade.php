@@ -13,17 +13,7 @@ $selected = static fn (string $value, ?string $current): string => (string) $val
     <p class="auth__subtitle">Submit your details and school ID for OSAS verification.</p>
 </div>
 
-<div id="register-alert-container">
-<?php if ($errors !== []): ?>
-    <div class="alert alert--danger" role="alert">
-        <span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span>
-        <div>
-            <div class="alert__title">Please correct the highlighted fields</div>
-            <div class="alert__text">{{ reset($errors) }}</div>
-        </div>
-    </div>
-<?php endif; ?>
-</div>
+<div id="register-alert-container"></div>
 
 <div class="alert alert--notice auth-register-notice" role="status">
     <span class="alert__ico">{!! App\Support\Icons::render('info', 18) !!}</span>
@@ -230,38 +220,21 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 }
 
-                alertContainer.innerHTML = 
-                    '<div class="alert alert--danger" role="alert">' +
-                    '<span class="alert__ico">{!! App\Support\Icons::render("alert", 18) !!}</span>' +
-                    '<div>' +
-                    '<div class="alert__title">Please correct the highlighted fields</div>' +
-                    '<div class="alert__text">' + (firstErrorMsg || res.data.message) + '</div>' +
-                    '</div>' +
-                    '</div>';
-
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                if (window.showToast) {
+                    window.showToast(firstErrorMsg || res.data.message, true, "Please correct the highlighted fields");
+                }
             } else {
-                alertContainer.innerHTML = 
-                    '<div class="alert alert--danger" role="alert">' +
-                    '<span class="alert__ico">{!! App\Support\Icons::render("alert", 18) !!}</span>' +
-                    '<div>' +
-                    '<div class="alert__title">Error</div>' +
-                    '<div class="alert__text">' + (res.data.message || "An unexpected error occurred.") + '</div>' +
-                    '</div>' +
-                    '</div>';
+                if (window.showToast) {
+                    window.showToast(res.data.message || "An unexpected error occurred.", true, "Error");
+                }
             }
         })
         .catch(function (err) {
             submitBtn.disabled = false;
             submitBtn.textContent = "Submit for Verification";
-            alertContainer.innerHTML = 
-                '<div class="alert alert--danger" role="alert">' +
-                '<span class="alert__ico">{!! App\Support\Icons::render("alert", 18) !!}</span>' +
-                '<div>' +
-                '<div class="alert__title">Error</div>' +
-                '<div class="alert__text">Network or server error. Please try again.</div>' +
-                '</div>' +
-                '</div>';
+            if (window.showToast) {
+                window.showToast("Network or server error. Please try again.", true, "Error");
+            }
         });
     });
 });

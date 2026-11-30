@@ -6,7 +6,6 @@
 $errorFor = static fn (string $field): ?string => $errors[$field] ?? null;
 $invalid = static fn (string $field): string => isset($errors[$field]) ? ' input--error' : '';
 ?><div class="page-head"><div><div class="page-head__eyebrow"><a href="{!! url('/student/lost-found') !!}">Lost and Found</a> / Report</div><h2 class="page-head__title">{{ $pageTitle }}</h2><p class="page-head__sub">{{ $pageSubtitle }}</p></div><a class="btn btn--ghost" href="{!! url('/student/lost-found') !!}">Cancel</a></div>
-<?php if ($errors !== []): ?><div class="alert alert--danger"><span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span><div><div class="alert__title">Please correct the highlighted fields</div><div class="alert__text">{{ reset($errors) }}</div></div></div><?php endif; ?>
 <form class="card form-card" method="POST" action="{!! url('/student/lost-found/report') !!}" enctype="multipart/form-data">
     {!! csrf_field() !!}
     <section class="form-section"><div class="section-title">{!! App\Support\Icons::render('search', 14) !!} Item Report</div>

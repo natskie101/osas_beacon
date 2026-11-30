@@ -55,8 +55,9 @@ if ($profilePhotoFile !== null) {
         @include('partials/topbar', compact('pageTitle', 'pageSubtitle', 'user', 'role', 'initials', 'profilePhotoFile'))
         <main class="content" id="page-content">
             @include('partials/flash', [
-                'status' => session('status'),
+                'status' => session('status') ?: session('profile_success'),
                 'error' => session('error'),
+                'errors' => $errors ?? session('errors', []),
             ])
             <?php if ($role === 'Administrator' && ($pageKey ?? '') === 'system-overview'): ?>
                 <div id="technical-overview">@yield('content')</div>

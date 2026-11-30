@@ -9,13 +9,6 @@
     <p class="auth__subtitle">Set a password of at least 8 characters for {{ $email }}.</p>
 </div>
 
-<?php if (!empty($errors)): ?>
-    <div class="alert alert--danger" role="alert">
-        <span class="alert__ico">{!! App\Support\Icons::render('alert', 18) !!}</span>
-        <div><div class="alert__text">{{ reset($errors) }}</div></div>
-    </div>
-<?php endif; ?>
-
 <form class="auth__form-inner" method="POST" action="{!! url('/reset-password/new') !!}" novalidate>
     {!! csrf_field() !!}
 
