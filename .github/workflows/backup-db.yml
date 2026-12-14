@@ -1,0 +1,133 @@
+# Nightly `pg_dump` of the Aiven PostgreSQL service into the Cloudflare R2
+# bucket under `backups/`, with a 14-day retention window.
+#
+# Why this exists: Aiven's own automated backups are NOT downloadable and are
+# deleted 30 days after the service is deleted, so a pg_dump we control is the
+# only restore path that survives losing the service. The dump is verified by
+# reading it back from R2 and comparing SHA-256 before the job reports success,
+# so a silently-corrupt backup never looks green.
+#
+# The repository is public, so scheduled Actions runs are free. Set these
+# repository secrets before the first run:
+#   DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS
+#   R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+name: Nightly database backup to R2
+
+on:
+  schedule:
+    # 18:15 UTC = 02:15 Asia/Manila. Off-peak, and far from the /up pings.
+    - cron: '15 18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: pg_dump -> R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # pg_dump refuses to dump from a server with a HIGHER major version than
+    # itself, so this tag must stay >= the Aiven server major (currently 18).
+    # Bump it when Aiven is upgraded past 18.
+    container:
+      image: postgres:18-alpine
+
+    env:
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASS: ${{ secrets.DB_PASS }}
+      PGPASSWORD: ${{ secrets.DB_PASS }}
+      PGSSLMODE: require
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      # Retain this many days of dumps before pruning the oldest.
+      RETENTION_DAYS: '14'
+
+    steps:
+      - name: Dump the database
+        run: |
+          set -euo pipefail
+          # Crisp failure instead of an obscure libpq error when the
+          # repository secrets have not been configured yet.
+          : "${DB_HOST:?DB_HOST secret is not set}"
+          : "${DB_PORT:?DB_PORT secret is not set}"
+          : "${DB_NAME:?DB_NAME secret is not set}"
+          : "${DB_USER:?DB_USER secret is not set}"
+          : "${DB_PASS:?DB_PASS secret is not set}"
+          : "${R2_ACCOUNT_ID:?R2_ACCOUNT_ID secret is not set}"
+          : "${R2_BUCKET:?R2_BUCKET secret is not set}"
+
+          NAME="osas-$(date -u +%Y-%m-%d).dump"
+          echo "DUMP_NAME=$NAME" >> "$GITHUB_ENV"
+
+          pg_dump \
+            --host "$DB_HOST" \
+            --port "$DB_PORT" \
+            --username "$DB_USER" \
+            --dbname "$DB_NAME" \
+            --format=custom \
+            --no-owner \
+            --file "/tmp/$NAME"
+
+          # Fail loudly if the archive cannot be read back: an unusable backup
+          # is worse than no backup, because it looks like protection.
+          pg_restore --list "/tmp/$NAME" > /dev/null
+          echo "Dumped $(du -h "/tmp/$NAME" | cut -f1)"
+
+      - name: Upload to R2 backups/
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+
+          aws s3 cp "/tmp/$DUMP_NAME" \
+            "s3://${R2_BUCKET}/backups/${DUMP_NAME}" \
+            --endpoint-url "$ENDPOINT" --region auto
+
+          # Read it back and compare hashes: proves the object is complete and
+          # not just "accepted" by the bucket.
+          aws s3 cp \
+            "s3://${R2_BUCKET}/backups/${DUMP_NAME}" \
+            "/tmp/verify-$DUMP_NAME" \
+            --endpoint-url "$ENDPOINT" --region auto
+
+          LOCAL="$(sha256sum "/tmp/$DUMP_NAME" | cut -d' ' -f1)"
+          REMOTE="$(sha256sum "/tmp/verify-$DUMP_NAME" | cut -d' ' -f1)"
+          echo "local  $LOCAL"
+          echo "remote $REMOTE"
+          test "$LOCAL" = "$REMOTE"
+          echo "Verified: backup in R2 is byte-for-byte identical."
+
+      - name: Prune dumps older than ${{ env.RETENTION_DAYS }} days
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          CUTOFF="$(date -u -d "${RETENTION_DAYS} days ago" +%Y-%m-%d)"
+
+          # `aws s3 ls` prints "YYYY-MM-DD HH:MM:SS <size> <key>", so a
+          # lexicographic compare on the date field is a valid date compare.
+          aws s3 ls "s3://${R2_BUCKET}/backups/" --endpoint-url "$ENDPOINT" --region auto \
+            | while read -r DATE TIME SIZE KEY; do
+                [ -z "${KEY:-}" ] && continue
+                if [[ "$DATE" < "$CUTOFF" ]]; then
+                  echo "Pruning $KEY (taken $DATE, cutoff $CUTOFF)"
+                  aws s3 rm "s3://${R2_BUCKET}/${KEY}" --endpoint-url "$ENDPOINT" --region auto
+                fi
+              done
+
+      - name: Report
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          echo "Current backups/ contents:"
+          aws s3 ls "s3://${R2_BUCKET}/backups/" --endpoint-url "$ENDPOINT" --region auto || true

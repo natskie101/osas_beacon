@@ -2,9 +2,22 @@
 # without HTTP traffic, and the first visitor after that pays a cold start.
 # Pinging /up every 10 minutes stays comfortably under that threshold.
 #
+# It also verifies the two things that actually make user data disappear:
+# the Aiven PostgreSQL service and the Cloudflare R2 bucket. /up is only
+# Laravel's stock health route (bootstrap/app.php `health: '/up'`) and does
+# NOT touch the database, so the ping job alone would stay green while every
+# image in the portal 404s. The `data` job talks to both services directly,
+# with no dependency on the app or on Render being awake.
+#
 # The repository is public, so scheduled Actions runs are free. You can also
 # fire it manually from the Actions tab (workflow_dispatch) after a long
 # idle period to confirm the service wakes up.
+#
+# Required repository secrets: DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS,
+# R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.
+#
+# Note: GitHub pauses scheduled workflows after ~60 days without repository
+# activity, so a long-abandoned fork silently stops watching.
 name: Keep Render awake
 
 on:
@@ -25,3 +38,53 @@ jobs:
         # --retry covers a service still booting; a cold start can take up to
         # ~60s, so the 90s budget lets the first wake-up request finish.
         run: curl -fsS --retry 3 --retry-delay 10 --max-time 90 https://osas-beacon.onrender.com/up
+
+  data:
+    name: Check database and R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query PostgreSQL
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          PGSSLMODE: require
+          PGPASSWORD: ${{ secrets.DB_PASS }}
+        run: |
+          set -euo pipefail
+          : "${DB_HOST:?DB_HOST secret is not set}"
+          psql \
+            --host "$DB_HOST" \
+            --port "$DB_PORT" \
+            --username "$DB_USER" \
+            --dbname "$DB_NAME" \
+            --no-password \
+            --set ON_ERROR_STOP=1 \
+            --tuples-only \
+            --command "select 'files=' || count(*) from files" \
+            --command "select 'users=' || count(*) from users"
+
+      - name: Read R2 object index
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          : "${R2_ACCOUNT_ID:?R2_ACCOUNT_ID secret is not set}"
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+
+          # Proves the credentials still work and the bucket still exists.
+          # Fails if the Cloudflare account is suspended, the token was
+          # revoked, or the bucket was deleted. `Contents || \`[]\`` keeps an
+          # empty bucket reporting 0 instead of `None`.
+          COUNT="$(aws s3api list-objects-v2 \
+            --bucket "$R2_BUCKET" \
+            --query 'length(Contents || `[]`)' \
+            --output text \
+            --endpoint-url "$ENDPOINT" --region auto)"
+          echo "R2 reachable; objects in $R2_BUCKET: $COUNT"

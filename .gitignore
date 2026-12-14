@@ -19,6 +19,8 @@ storage/framework/sessions/*
 !storage/framework/sessions/.gitkeep
 storage/uploads/*
 !storage/uploads/.gitkeep
+storage/backups/*
+!storage/backups/.gitkeep
 public/uploads/*
 !public/uploads/.gitkeep
 

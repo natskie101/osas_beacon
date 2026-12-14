@@ -259,6 +259,65 @@ Prefer an external monitor? Point any free uptime service (UptimeRobot,
 cron-job.org, an Uptime Kuma probe) at `/up` on a 10-minute interval and
 delete the workflow.
 
+`/up` is only Laravel's stock health route (`bootstrap/app.php`) and does
+**not** touch the database, so the ping alone stays green while every image
+in the portal 404s. The same workflow therefore runs a `data` job on the same
+10-minute schedule that queries PostgreSQL directly (`files` and `users`
+counts) and lists the bucket's objects with the R2 credentials. Either failing
+turns the run red, which emails you.
+
+### 8.6 Backups and restore
+
+**Why not rely on Aiven's own backups:** they are encrypted and *not
+downloadable* (you must supply your own `pg_dump`), and they are deleted
+30 days after the service is deleted. A powered-off service is deleted
+automatically after 180 days. A dump we control is the only restore path
+that survives losing the service.
+
+**Nightly.** `.github/workflows/backup-db.yml` runs at 18:15 UTC
+(02:15 Asia/Manila) and:
+
+1. `pg_dump --format=custom` into a `postgres:18-alpine` container, then
+   `pg_restore --list` to prove the archive is readable before uploading;
+2. uploads to `s3://<bucket>/backups/osas-YYYY-MM-DD.dump` on R2;
+3. downloads it back and compares SHA-256, so a truncated upload fails the
+   run instead of looking like protection;
+4. prunes anything in `backups/` older than 14 days.
+
+`pg_dump` refuses to dump from a server with a **higher** major version than
+itself, so the `container.image` tag must stay at or above the Aiven server
+major (currently 18). Bump it when Aiven is upgraded.
+
+**Required repository secrets** (both workflows share this set):
+
+| Secret | Value |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | Aiven console → service → Overview → Connection Information |
+| `R2_ACCOUNT_ID`, `R2_BUCKET` | Cloudflare dashboard → R2 |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | R2 → Manage → API Tokens (Object Read & Write) |
+
+**Manual backup:**
+
+```powershell
+$env:PGSSLMODE = 'require'
+$env:PGPASSWORD = '<DB_PASSWORD>'
+pg_dump -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> -Fc -f osas-$(Get-Date -Format yyyy-MM-dd).dump
+```
+
+**Restore:**
+
+```powershell
+pg_restore -h <DB_HOST> -p <DB_PORT> -U <DB_USER> -d <DB_NAME> --clean --if-exists osas-2026-12-14.dump
+```
+
+**Where media lives.** Uploaded files are **not** in the dump — they are
+Cloudflare R2 objects referenced by `files.stored_name` (`r2:<key>`). The
+bucket must stay **private**: every download is a presigned redirect issued
+by `FileStorage::download()` *after* the `files` row is read, so the
+database is the index for all media. That also means a database outage makes
+every image 404 even though the objects are intact, and why the `data` job
+watches both services.
+
 ## 9. Post-deployment checks
 
 Security assessment findings, applied fixes and re-runnable probes are
