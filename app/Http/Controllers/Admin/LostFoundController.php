@@ -261,20 +261,7 @@ final class LostFoundController extends Controller
             throw new NotFoundHttpException('No image is attached to this item.');
         }
 
-        $path = FileStorage::path($file);
-        $content = is_file($path) ? file_get_contents($path) : false;
-
-        if ($content === false) {
-            throw new NotFoundHttpException('No image is attached to this item.');
-        }
-
-        return response($content, 200, [
-            'Content-Type' => $mime,
-            'Content-Length' => (string) \strlen($content),
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'no-store',
-        ]);
+        return FileStorage::download($file, 'inline')->withHeader('X-Content-Type-Options', 'nosniff');
     }
 
     /**

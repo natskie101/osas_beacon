@@ -27,10 +27,25 @@ $profilePhotoFile = $profilePhotoFile ?? (
         : null
 );
 if ($profilePhotoFile !== null) {
-    $photoPath = App\Services\FileStorage::path($profilePhotoFile);
-    if (!is_file($photoPath) && empty($profilePhotoFile['file_data'])) {
-        @DB::table('files')->where('id', (int) $profilePhotoFile['id'])->delete();
-        $profilePhotoFile = null;
+    // Only legacy rows can be judged by the local disk. An R2-backed row
+    // keeps no local copy by design (FileStorage::path() returns a path that
+    // does not exist), so testing is_file() here used to delete a perfectly
+    // healthy row on every page render -- which is how all three profile
+    // photos disappeared in the first place. The object is served by a
+    // presigned redirect from /profile/photo instead.
+    $storedName = (string) ($profilePhotoFile['stored_name'] ?? '');
+    $isRemote = str_starts_with($storedName, App\Services\R2Storage::PREFIX);
+
+    if ($isRemote) {
+        if (!App\Services\R2Storage::configured()) {
+            $profilePhotoFile = null;
+        }
+    } else {
+        $photoPath = App\Services\FileStorage::path($profilePhotoFile);
+        if (!is_file($photoPath) && empty($profilePhotoFile['file_data'])) {
+            @DB::table('files')->where('id', (int) $profilePhotoFile['id'])->delete();
+            $profilePhotoFile = null;
+        }
     }
 }
 ?><!doctype html>

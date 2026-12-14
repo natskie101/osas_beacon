@@ -140,20 +140,7 @@ final class SupportController extends Controller
             throw new NotFoundHttpException('The requested concern image could not be found.');
         }
 
-        $path = FileStorage::path($file);
-        $content = is_file($path) ? file_get_contents($path) : false;
-
-        if ($content === false) {
-            throw new NotFoundHttpException('The requested concern image could not be found.');
-        }
-
-        return response($content, 200, [
-            'Content-Type' => (string) $file['mime_type'],
-            'Content-Length' => (string) strlen($content),
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'no-store',
-        ]);
+        return FileStorage::download($file, 'inline')->withHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function show(Request $request, string $publicId)

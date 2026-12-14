@@ -213,14 +213,19 @@ final class FileStorage
         DB::table('files')->where('id', (int) $file['id'])->delete();
     }
 
-    /** @param array<string, mixed> $file */
-    public static function download(array $file): Response
+    /**
+     * @param array<string, mixed> $file
+     * @param string $disposition 'attachment' forces a save dialog; image
+     *   endpoints pass 'inline' so the browser renders them in place.
+     */
+    public static function download(array $file, string $disposition = 'attachment'): Response
     {
         $stored = (string) ($file['stored_name'] ?? '');
 
         // Streamed from R2 by the browser: a signed redirect keeps Range
         // requests (and therefore seeking) working and never buffers the
-        // video through PHP.
+        // video through PHP. R2 serves the object with its own (inline)
+        // disposition, so only the status and location are set here.
         if (str_starts_with($stored, R2Storage::PREFIX)) {
             if (!R2Storage::configured()) {
                 throw new NotFoundHttpException('The stored file could not be found.');
@@ -237,10 +242,18 @@ final class FileStorage
             throw new NotFoundHttpException('The stored file could not be found.');
         }
 
-        return Response::download(
-            (string) ($file['original_name'] ?? 'download'),
-            (string) file_get_contents($path),
-            (string) ($file['mime_type'] ?? 'application/octet-stream'),
-        );
+        $filename = (string) ($file['original_name'] ?? 'download');
+        $content = (string) file_get_contents($path);
+        $mime = (string) ($file['mime_type'] ?? 'application/octet-stream');
+
+        if ($disposition === 'inline') {
+            return Response::html($content)
+                ->withHeader('Content-Type', $mime)
+                ->withHeader('Content-Disposition', 'inline')
+                ->withHeader('Content-Length', (string) \strlen($content))
+                ->withHeader('Cache-Control', 'no-store');
+        }
+
+        return Response::download($filename, $content, $mime);
     }
 }

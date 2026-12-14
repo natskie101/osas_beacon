@@ -152,20 +152,9 @@ final class AnalyticsController extends Controller
             throw new NotFoundHttpException('The profile photo could not be found.');
         }
 
-        $path = FileStorage::path($file);
-        $content = is_file($path) ? file_get_contents($path) : false;
-
-        if ($content === false) {
-            throw new NotFoundHttpException('The profile photo could not be found.');
-        }
-
-        return response($content, 200, [
-            'Content-Type' => (string) $file['mime_type'],
-            'Content-Length' => (string) strlen($content),
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return FileStorage::download($file, 'inline')
+            ->withHeader('Cache-Control', 'private, no-store')
+            ->withHeader('X-Content-Type-Options', 'nosniff');
     }
 
     /** @return array<string, mixed>|null */
@@ -177,7 +166,13 @@ final class AnalyticsController extends Controller
             return null;
         }
 
-        // A row without its stored bytes must not render as a broken image.
+        // A legacy row without its stored bytes must not render as a broken
+        // image. R2-backed rows keep no local copy, so is_file() would reject
+        // every healthy row; they are served by presigned redirect instead.
+        if (str_starts_with((string) $file['stored_name'], \App\Services\R2Storage::PREFIX)) {
+            return \App\Services\R2Storage::configured() ? $file : null;
+        }
+
         return is_file(FileStorage::path($file)) ? $file : null;
     }
 
