@@ -22,12 +22,13 @@ use App\Models\RememberToken;
 use App\Models\SupportTicket;
 use App\Models\Tracking;
 use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 // Buffer every check line so RememberToken::issue()/validate() can call
 // setcookie() mid-run without tripping Laravel's "headers already sent" guard.
@@ -38,7 +39,7 @@ register_shutdown_function(static function () use (&$completed): void {
         ob_end_flush();
     }
 
-    if (!$completed) {
+    if (! $completed) {
         // An uncaught exception escaped the probe: never report success.
         exit(1);
     }
@@ -48,9 +49,9 @@ $failures = [];
 $completed = false;
 
 $check = static function (string $name, bool $ok, string $detail = '') use (&$failures): void {
-    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — ' . $detail, PHP_EOL;
+    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — '.$detail, PHP_EOL;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures[] = $name;
     }
 };
@@ -68,7 +69,7 @@ $guarded = static function (callable $body, callable $cleanup): void {
  * Mirror of BaseModel::nextPublicId() over a snapshot of existing rows, so the
  * expected "next" public ID can be computed against whatever is seeded.
  *
- * @param list<string> $existingIds
+ * @param  list<string>  $existingIds
  */
 $nextPublicId = static function (string $prefix, array $existingIds): string {
     $year = (int) date('Y');
@@ -76,7 +77,7 @@ $nextPublicId = static function (string $prefix, array $existingIds): string {
     $usesYear = null;
 
     foreach ($existingIds as $publicId) {
-        if (preg_match('/^' . preg_quote($prefix, '/') . '-(?:(\d{4})-)?(\d+)$/', (string) $publicId, $matches) !== 1) {
+        if (preg_match('/^'.preg_quote($prefix, '/').'-(?:(\d{4})-)?(\d+)$/', (string) $publicId, $matches) !== 1) {
             continue;
         }
 
@@ -94,7 +95,7 @@ $nextPublicId = static function (string $prefix, array $existingIds): string {
         }
     }
 
-    return sprintf($usesYear === false ? $prefix . '-%03d' : $prefix . '-' . $year . '-%03d', $max + 1);
+    return sprintf($usesYear === false ? $prefix.'-%03d' : $prefix.'-'.$year.'-%03d', $max + 1);
 };
 
 // ---------------------------------------------------------------------------
@@ -107,13 +108,13 @@ $guarded(static function () use ($check): void {
     $check('remember.issue', str_contains($cookie, ':'), $cookie === '' ? 'no cookie set' : 'ok');
 
     $uid = RememberToken::validate($cookie !== '' ? $cookie : null);
-    $check('remember.validate', $uid === 1, 'got ' . var_export($uid, true));
+    $check('remember.validate', $uid === 1, 'got '.var_export($uid, true));
 
     $rotated = (string) ($_COOKIE[(string) config('app.remember.cookie', 'beacon_remember')] ?? '');
     $check('remember.rotated', $rotated !== '' && $rotated !== $cookie);
 
     $uid2 = RememberToken::validate($rotated !== '' ? $rotated : null);
-    $check('remember.validate-rotated', $uid2 === 1, 'got ' . var_export($uid2, true));
+    $check('remember.validate-rotated', $uid2 === 1, 'got '.var_export($uid2, true));
 
     RememberToken::clear($rotated !== '' ? $rotated : null);
 }, static function (): void {
@@ -166,7 +167,7 @@ $guarded(static function () use ($check, &$announcementId): void {
     $check(
         'announcement.update-no-touch',
         $noTouch !== null && $noTouch['summary'] === 'probe summary 2' && $noTouch['updated_at'] === $touchStamp,
-        'summary=' . (string) ($noTouch['summary'] ?? 'missing') . ' updated_at=' . (string) ($noTouch['updated_at'] ?? ''),
+        'summary='.(string) ($noTouch['summary'] ?? 'missing').' updated_at='.(string) ($noTouch['updated_at'] ?? ''),
     );
 
     $counts = Announcement::counts();
@@ -182,7 +183,7 @@ $guarded(static function () use ($check, &$announcementId): void {
     $check(
         'announcement.paginate-search',
         $page['total'] === 1 && (int) ($page['data'][0]['id'] ?? 0) === $announcementId,
-        'total=' . $page['total'],
+        'total='.$page['total'],
     );
 
     $pageAll = Announcement::paginate([], 1);
@@ -190,7 +191,7 @@ $guarded(static function () use ($check, &$announcementId): void {
         'announcement.paginate-all',
         $pageAll['total'] === $countsBefore['total'] + 1
             && (int) ($pageAll['data'][0]['id'] ?? 0) === $announcementId,
-        'total=' . $pageAll['total'],
+        'total='.$pageAll['total'],
     );
 
     Announcement::delete($announcementId);
@@ -224,7 +225,7 @@ $guarded(static function () use ($check, &$userIds): void {
     $userIds[] = $firstId;
 
     $first = User::find($firstId);
-    $expectedPublicId = 'USR-' . str_pad((string) (1000 + $firstId), 4, '0', STR_PAD_LEFT);
+    $expectedPublicId = 'USR-'.str_pad((string) (1000 + $firstId), 4, '0', STR_PAD_LEFT);
     $check(
         'user.create',
         $first !== null && $first['public_id'] === $expectedPublicId,
@@ -269,7 +270,7 @@ $guarded(static function () use ($check, &$userIds): void {
     User::touchSeen($firstId);
 
     $searchPage = User::paginate(['search' => 'probe'], 1);
-    $check('user.paginate-search', $searchPage['total'] === 2, 'total=' . $searchPage['total']);
+    $check('user.paginate-search', $searchPage['total'] === 2, 'total='.$searchPage['total']);
 }, static function () use (&$userIds): void {
     if ($userIds !== []) {
         DB::table('users')->whereIn('id', $userIds)->delete();
@@ -307,7 +308,7 @@ $guarded(static function () use ($check, $nextPublicId, &$ticketId, &$ticketPubl
     $check(
         'ticket.create-next-public-id',
         $ticket !== null && $ticketPublicId === $expectedPublicId,
-        ($ticket === null ? 'missing row' : $ticketPublicId) . ' expected ' . $expectedPublicId,
+        ($ticket === null ? 'missing row' : $ticketPublicId).' expected '.$expectedPublicId,
     );
 
     $before = SupportTicket::counts()['total'];
@@ -316,7 +317,7 @@ $guarded(static function () use ($check, $nextPublicId, &$ticketId, &$ticketPubl
     $check(
         'ticket.counts-includes-row',
         $before === $ticketCountBefore + 1 && SupportTicket::counts()['total'] === $before,
-        'before=' . $before,
+        'before='.$before,
     );
 
     $found = SupportTicket::findForStudent($ticketPublicId, 2);
@@ -360,7 +361,7 @@ $guarded(static function () use ($check, $nextPublicId, &$requestId, &$requestPu
     $check(
         'documentRequest.create-public-id',
         $request !== null && $requestPublicId === $expectedPublicId,
-        ($request === null ? 'missing row' : $requestPublicId) . ' expected ' . $expectedPublicId,
+        ($request === null ? 'missing row' : $requestPublicId).' expected '.$expectedPublicId,
     );
 
     DocumentRequest::addEvent($requestId, 'Submitted', 'Probe User', 'probe note');
@@ -410,7 +411,7 @@ $guarded(static function () use ($check, $progressModuleId, $summaryBefore): voi
     $check(
         'progress.markViewed-insert',
         $row !== null && $row['status'] === 'In Progress' && (int) $row['progress'] === 25,
-        $row === null ? 'missing row' : $row['status'] . '/' . $row['progress'],
+        $row === null ? 'missing row' : $row['status'].'/'.$row['progress'],
     );
 
     OrientationProgress::markViewed(1, $progressModuleId);
@@ -467,7 +468,7 @@ $guarded(static function () use ($check, &$restoredNotifications, &$notification
     ]);
 
     $unreadBefore = Notification::unreadCount(2);
-    $check('notification.unread-baseline', $unreadBefore > 0, 'count=' . $unreadBefore);
+    $check('notification.unread-baseline', $unreadBefore > 0, 'count='.$unreadBefore);
 
     $first = DB::table('notifications')->where('user_id', 2)->whereNull('read_at')->orderBy('id')->first();
 
@@ -525,7 +526,7 @@ $guarded(static function () use ($check): void {
 
     Tracking::record('PROBE source', 'Announcement', 'PROBE-SRC-1');
     $row = DB::table('tracking')->where('source_id', 'PROBE-SRC-1')->first();
-    $check('tracking.record-update', $row !== null && (int) $row->views === 2, $row === null ? 'missing' : 'views=' . $row->views);
+    $check('tracking.record-update', $row !== null && (int) $row->views === 2, $row === null ? 'missing' : 'views='.$row->views);
 }, static function (): void {
     DB::table('tracking')->where('source_id', 'PROBE-SRC-1')->delete();
 });

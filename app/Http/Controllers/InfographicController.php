@@ -66,7 +66,7 @@ final class InfographicController extends Controller
         AuditLogger::log(
             'infographic.created',
             'Dashboard Infographic Added',
-            (string) $stored['original_name'] . ' was added to the student dashboard rotation.',
+            (string) $stored['original_name'].' was added to the student dashboard rotation.',
             ['entity_type' => 'infographic', 'entity_id' => (string) $id, 'tone' => 'blue', 'icon' => 'image'],
         );
         session()->flash('status', 'Picture added to the student dashboard rotation.');
@@ -116,7 +116,7 @@ final class InfographicController extends Controller
 
         $mime = (string) ($file['mime_type'] ?? '');
 
-        if (!\in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        if (! \in_array($mime, ['image/jpeg', 'image/png'], true)) {
             throw new NotFoundHttpException('The requested infographic could not be found.');
         }
 

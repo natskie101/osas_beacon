@@ -119,7 +119,7 @@ final class OrientationProgress
             return true;
         }
 
-        return !empty($row['video_watched_at']);
+        return ! empty($row['video_watched_at']);
     }
 
     public static function complete(int $userId, int $moduleId): bool
@@ -151,13 +151,13 @@ final class OrientationProgress
                 ]);
         }
 
-        if (!$wasCompleted) {
+        if (! $wasCompleted) {
             DB::table('orientation_modules')
                 ->where('id', $moduleId)
                 ->increment('completions');
         }
 
-        return !$wasCompleted;
+        return ! $wasCompleted;
     }
 
     /** @return array{completed:int,in_progress:int,not_started:int,total:int,percent:float} */

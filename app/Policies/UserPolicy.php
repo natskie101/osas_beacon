@@ -78,8 +78,8 @@ final class UserPolicy
     /** @param array<string, mixed>|null $actor @param array<string, mixed> $target */
     public static function authorize(string $ability, ?array $actor, array $target = []): void
     {
-        if (!self::allows($ability, $actor, $target)) {
-            throw new ForbiddenHttpException();
+        if (! self::allows($ability, $actor, $target)) {
+            throw new ForbiddenHttpException;
         }
     }
 

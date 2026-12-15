@@ -24,12 +24,12 @@ final class RememberToken
             'last_used_at' => date('Y-m-d H:i:s'),
         ]);
 
-        self::setCookie($selector . ':' . $validator, time() + (int) config('app.remember.lifetime', 2592000));
+        self::setCookie($selector.':'.$validator, time() + (int) config('app.remember.lifetime', 2592000));
     }
 
     public static function validate(?string $cookie): ?int
     {
-        if ($cookie === null || !str_contains($cookie, ':')) {
+        if ($cookie === null || ! str_contains($cookie, ':')) {
             return null;
         }
 
@@ -50,7 +50,7 @@ final class RememberToken
             return null;
         }
 
-        if (!hash_equals((string) $row['validator_hash'], hash('sha256', $validator))) {
+        if (! hash_equals((string) $row['validator_hash'], hash('sha256', $validator))) {
             DB::table('remember_tokens')->where('selector', $selector)->delete();
 
             return null;

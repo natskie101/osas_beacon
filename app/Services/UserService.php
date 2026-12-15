@@ -15,9 +15,9 @@ use Illuminate\Support\Facades\DB;
 final class UserService
 {
     /**
-     * @param array<string, mixed> $data
-     * @param array<string, mixed>|null $schoolIdFile
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>|null  $schoolIdFile
+     * @param  array<string, mixed>  $actor
      * @return array<string, mixed>
      */
     public static function create(array $data, ?array $schoolIdFile, array $actor): array
@@ -39,7 +39,7 @@ final class UserService
             AuditLogger::log(
                 'user.created',
                 'Account Created',
-                User::fullName($target) . ' (' . $target['public_id'] . ') was created with ' . $target['role'] . ' access.',
+                User::fullName($target).' ('.$target['public_id'].') was created with '.$target['role'].' access.',
                 [
                     'target_user_id' => $id,
                     'entity_type' => 'user',
@@ -68,8 +68,8 @@ final class UserService
      * Public student self-registration. The account starts as Pending until a
      * coordinator verifies the uploaded school ID.
      *
-     * @param array<string, mixed> $data
-     * @param array<string, mixed> $schoolIdFile
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $schoolIdFile
      * @return array<string, mixed>
      */
     public static function registerStudent(array $data, array $schoolIdFile): array
@@ -89,7 +89,7 @@ final class UserService
 
             $stored = FileStorage::storeUpload(
                 $schoolIdFile,
-                'school-ids/' . $id,
+                'school-ids/'.$id,
                 'user_school_id',
                 (string) $id,
                 $id,
@@ -101,7 +101,7 @@ final class UserService
             AuditLogger::log(
                 'user.registration_submitted',
                 'Student Account Registration',
-                User::fullName($target) . ' (' . $target['public_id'] . ') submitted a student account for school ID verification.',
+                User::fullName($target).' ('.$target['public_id'].') submitted a student account for school ID verification.',
                 [
                     'target_user_id' => $id,
                     'entity_type' => 'user',
@@ -126,7 +126,7 @@ final class UserService
                 NotificationService::send(
                     (int) $staff->id,
                     'New Student Registration',
-                    User::fullName($target) . ' (' . ($target['student_id'] ?: $target['public_id']) . ') submitted an account for verification.',
+                    User::fullName($target).' ('.($target['student_id'] ?: $target['public_id']).') submitted an account for verification.',
                     'info',
                     'user',
                     (string) $target['public_id'],
@@ -138,10 +138,10 @@ final class UserService
     }
 
     /**
-     * @param array<string, mixed> $target
-     * @param array<string, mixed> $data
-     * @param array<string, mixed>|null $schoolIdFile
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $target
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>|null  $schoolIdFile
+     * @param  array<string, mixed>  $actor
      * @return array<string, mixed>
      */
     public static function update(array $target, array $data, ?array $schoolIdFile, array $actor): array
@@ -152,7 +152,7 @@ final class UserService
             $data = self::normalize($data);
 
             if ($roleChanged) {
-                $data['access_level'] = (string) config('people.access_levels.' . $data['role'], '');
+                $data['access_level'] = (string) config('people.access_levels.'.$data['role'], '');
             }
 
             $fields = [
@@ -178,7 +178,7 @@ final class UserService
 
             User::update((int) $target['id'], $update);
 
-            if (!empty($data['password'])) {
+            if (! empty($data['password'])) {
                 User::updatePassword((int) $target['id'], (string) $data['password']);
             }
 
@@ -195,7 +195,7 @@ final class UserService
             AuditLogger::log(
                 'user.updated',
                 $roleChanged ? 'Account Role Updated' : 'Account Updated',
-                User::fullName($updated) . ' (' . $updated['public_id'] . ') had their account details updated.',
+                User::fullName($updated).' ('.$updated['public_id'].') had their account details updated.',
                 [
                     'target_user_id' => (int) $updated['id'],
                     'entity_type' => 'user',
@@ -216,11 +216,11 @@ final class UserService
                 (string) $updated['public_id'],
             );
 
-            if (!empty($data['password'])) {
+            if (! empty($data['password'])) {
                 AuditLogger::log(
                     'user.password_changed',
                     'Password Changed by Staff',
-                    'A staff member changed the portal password for ' . $updated['email'] . '.',
+                    'A staff member changed the portal password for '.$updated['email'].'.',
                     [
                         'target_user_id' => (int) $updated['id'],
                         'entity_type' => 'user',
@@ -238,8 +238,8 @@ final class UserService
     }
 
     /**
-     * @param array<string, mixed> $target
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $target
+     * @param  array<string, mixed>  $actor
      */
     public static function setStatus(
         array $target,
@@ -266,7 +266,7 @@ final class UserService
             AuditLogger::log(
                 $action,
                 $title,
-                User::fullName($target) . ' (' . $target['public_id'] . ') — ' . $message,
+                User::fullName($target).' ('.$target['public_id'].') — '.$message,
                 [
                     'target_user_id' => (int) $target['id'],
                     'entity_type' => 'user',
@@ -310,10 +310,10 @@ final class UserService
                 throw new NotFoundHttpException('The account no longer exists.');
             }
 
-            if (!in_array($current['role'], ['Student', 'Coordinator'], true)
+            if (! in_array($current['role'], ['Student', 'Coordinator'], true)
                 || (int) $current['id'] === (int) $actor['id']
                 || $current['status'] === 'Archived') {
-                throw new ForbiddenHttpException();
+                throw new ForbiddenHttpException;
             }
 
             if ($current['role'] === 'Coordinator' && $current['status'] === 'Active') {
@@ -331,8 +331,8 @@ final class UserService
             AuditLogger::log(
                 'user.archived',
                 'Account Archived',
-                User::fullName($current) . ' (' . $current['public_id'] . ', ' . $current['role']
-                    . ') was archived. The profile and all history remain available for restoration.',
+                User::fullName($current).' ('.$current['public_id'].', '.$current['role']
+                    .') was archived. The profile and all history remain available for restoration.',
                 [
                     'actor_user_id' => (int) $actor['id'],
                     'actor_name' => User::fullName($actor),
@@ -362,10 +362,10 @@ final class UserService
                 throw new NotFoundHttpException('The account no longer exists.');
             }
 
-            if (!in_array($current['role'], ['Student', 'Coordinator'], true)
+            if (! in_array($current['role'], ['Student', 'Coordinator'], true)
                 || (int) $current['id'] === (int) $actor['id']
                 || $current['status'] !== 'Archived') {
-                throw new ForbiddenHttpException();
+                throw new ForbiddenHttpException;
             }
 
             $status = in_array($current['archived_status'] ?? null, ['Active', 'Pending', 'Inactive'], true)
@@ -380,8 +380,8 @@ final class UserService
             AuditLogger::log(
                 'user.restored',
                 'Account Restored',
-                User::fullName($current) . ' (' . $current['public_id'] . ', ' . $current['role']
-                    . ') was restored with its previous ' . strtolower($status) . ' status.',
+                User::fullName($current).' ('.$current['public_id'].', '.$current['role']
+                    .') was restored with its previous '.strtolower($status).' status.',
                 [
                     'actor_user_id' => (int) $actor['id'],
                     'actor_name' => User::fullName($actor),
@@ -396,17 +396,17 @@ final class UserService
     }
 
     /**
-     * @param array<string, mixed> $target
-     * @param array<string, mixed> $file
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $target
+     * @param  array<string, mixed>  $file
+     * @param  array<string, mixed>  $actor
      * @return array<string, mixed>
      */
     public static function attachSchoolId(array $target, array $file, array $actor): array
     {
-        $oldFile = !empty($target['school_id_file_id']) ? File::find((int) $target['school_id_file_id']) : null;
+        $oldFile = ! empty($target['school_id_file_id']) ? File::find((int) $target['school_id_file_id']) : null;
         $stored = FileStorage::storeUpload(
             $file,
-            'school-ids/' . (int) $target['id'],
+            'school-ids/'.(int) $target['id'],
             'user_school_id',
             (string) $target['id'],
             (int) $target['id'],
@@ -421,7 +421,7 @@ final class UserService
         AuditLogger::log(
             'user.school_id_uploaded',
             'School ID Uploaded',
-            'A school ID document was uploaded for ' . User::fullName($target) . ' (' . $target['public_id'] . ').',
+            'A school ID document was uploaded for '.User::fullName($target).' ('.$target['public_id'].').',
             [
                 'target_user_id' => (int) $target['id'],
                 'entity_type' => 'file',
@@ -443,17 +443,17 @@ final class UserService
         Mailer::send(
             (string) $target['email'],
             'Reset your BEACON OSAS password',
-            "Hello " . User::fullName($target) . ",\n\n"
-            . "An OSAS staff member started a password reset for your portal account.\n"
-            . "Use the link below to choose a new password. It expires in 15 minutes.\n\n"
-            . absolute_url('/reset-password/' . $token) . "\n\n"
-            . "If you did not expect this, contact OSAS Support.\n",
+            'Hello '.User::fullName($target).",\n\n"
+            ."An OSAS staff member started a password reset for your portal account.\n"
+            ."Use the link below to choose a new password. It expires in 15 minutes.\n\n"
+            .absolute_url('/reset-password/'.$token)."\n\n"
+            ."If you did not expect this, contact OSAS Support.\n",
         );
 
         AuditLogger::log(
             'user.password_reset_sent',
             'Password Reset Sent',
-            'A password reset link was generated for ' . $target['email'] . '.',
+            'A password reset link was generated for '.$target['email'].'.',
             [
                 'target_user_id' => (int) $target['id'],
                 'entity_type' => 'user',
@@ -534,7 +534,7 @@ final class UserService
             $data['program'] = null;
         }
 
-        $data['access_level'] = (string) config('people.access_levels.' . $role, '');
+        $data['access_level'] = (string) config('people.access_levels.'.$role, '');
 
         return $data;
     }

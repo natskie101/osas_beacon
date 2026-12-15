@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 final class AuditLogger
 {
     /**
-     * @param array<string, mixed> $options
+     * @param  array<string, mixed>  $options
      */
     public static function log(string $action, string $title, string $text = '', array $options = []): void
     {
@@ -41,7 +41,7 @@ final class AuditLogger
         self::log(
             'auth.login',
             'Portal Sign-In',
-            User::fullName($user) . ' signed in to the ' . strtolower((string) $user['role']) . ' portal.',
+            User::fullName($user).' signed in to the '.strtolower((string) $user['role']).' portal.',
             [
                 'actor_user_id' => (int) $user['id'],
                 'actor_name' => User::fullName($user),
@@ -62,7 +62,7 @@ final class AuditLogger
         self::log(
             'auth.logout',
             'Portal Sign-Out',
-            User::fullName($user) . ' signed out of the portal.',
+            User::fullName($user).' signed out of the portal.',
             [
                 'actor_user_id' => (int) $user['id'],
                 'actor_name' => User::fullName($user),

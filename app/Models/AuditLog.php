@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 final class AuditLog
@@ -54,7 +55,7 @@ final class AuditLog
     }
 
     /**
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      * @return array{data: list<array<string, mixed>>, total: int, page: int, per_page: int, last_page: int, from: int, to: int}
      */
     public static function paginate(array $filters, int $page = 1, int $perPage = 15): array
@@ -63,7 +64,7 @@ final class AuditLog
 
         $applyFilters = static function ($query) use ($filters, $search): void {
             if ($search !== '') {
-                $like = '%' . \App\Support\Str::escapeLike($search) . '%';
+                $like = '%'.Str::escapeLike($search).'%';
 
                 $query->where(static function ($group) use ($like): void {
                     $group->where('a.actor_name', 'like', $like)

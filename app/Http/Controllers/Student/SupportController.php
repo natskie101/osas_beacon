@@ -10,10 +10,10 @@ use App\Models\SupportTicket;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class SupportController extends Controller
@@ -91,7 +91,7 @@ final class SupportController extends Controller
         $now = date('Y-m-d H:i:s');
         $id = SupportTicket::create([
             'student_user_id' => (int) $actor['id'],
-            'student_name' => trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']),
+            'student_name' => trim((string) $actor['first_name'].' '.(string) $actor['last_name']),
             'student_email' => (string) $actor['email'],
             'student_id' => (string) ($actor['student_id'] ?? ''),
             'program' => (string) ($actor['program'] ?? ''),
@@ -110,16 +110,16 @@ final class SupportController extends Controller
         SupportTicket::addMessage($id, (string) $ticket['student_name'], 'Student', $data['description']);
         SupportTicket::addMessage($id, 'OSAS Support System', 'OSAS Support', 'Ticket received by OSAS Support. A staff member will review your concern and reply through this thread.');
 
-        NotificationService::send((int) $actor['id'], 'Support Ticket Received', 'Your ticket "' . $data['subject'] . '" has been received. You can follow the conversation in the portal.', 'info', 'support', (string) $ticket['public_id']);
+        NotificationService::send((int) $actor['id'], 'Support Ticket Received', 'Your ticket "'.$data['subject'].'" has been received. You can follow the conversation in the portal.', 'info', 'support', (string) $ticket['public_id']);
 
         foreach (DB::table('users')->whereIn('role', ['Coordinator', 'Administrator'])->where('status', 'Active')->pluck('id') as $staffId) {
-            NotificationService::send((int) $staffId, 'New Support Ticket', $ticket['student_name'] . ' submitted "' . $data['subject'] . '".', 'warning', 'support', (string) $ticket['public_id']);
+            NotificationService::send((int) $staffId, 'New Support Ticket', $ticket['student_name'].' submitted "'.$data['subject'].'".', 'warning', 'support', (string) $ticket['public_id']);
         }
 
-        AuditLogger::log('support.created', 'Support Ticket Submitted', $ticket['student_name'] . ' submitted ' . $ticket['public_id'] . '.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => (int) $actor['id']]);
+        AuditLogger::log('support.created', 'Support Ticket Submitted', $ticket['student_name'].' submitted '.$ticket['public_id'].'.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => (int) $actor['id']]);
         session()->flash('status', 'Your concern has been submitted.');
 
-        return redirect(url('/student/support/' . $ticket['public_id']));
+        return redirect(url('/student/support/'.$ticket['public_id']));
     }
 
     public function downloadImage(Request $request, string $publicId, string $fileId)
@@ -136,7 +136,7 @@ final class SupportController extends Controller
 
         $file = File::findForEntity((int) $fileId, 'support_ticket', $publicId);
 
-        if ($file === null || !in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
+        if ($file === null || ! in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
             throw new NotFoundHttpException('The requested concern image could not be found.');
         }
 
@@ -155,7 +155,7 @@ final class SupportController extends Controller
         return view('student/support/show', [
             'title' => $ticket['subject'],
             'pageTitle' => $ticket['subject'],
-            'pageSubtitle' => $ticket['public_id'] . ' · ' . $ticket['status'],
+            'pageSubtitle' => $ticket['public_id'].' · '.$ticket['status'],
             'pageKey' => 'support',
             'user' => $actor,
             'role' => $actor['role'],
@@ -167,7 +167,7 @@ final class SupportController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $actor
      * @return array<string, mixed>|null
      */
     private function storeImage(Request $request, array $actor): ?array
@@ -205,20 +205,20 @@ final class SupportController extends Controller
         if (in_array($ticket['status'], ['Closed'], true)) {
             session()->flash('error', 'This ticket is closed. Open a new concern if you need further help.');
 
-            return redirect(url('/student/support/' . $ticket['public_id']));
+            return redirect(url('/student/support/'.$ticket['public_id']));
         }
 
         $data = $this->validate($request, ['body' => 'required|string|max:4000']);
-        SupportTicket::addMessage((int) $ticket['id'], trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']), 'Student', $data['body']);
+        SupportTicket::addMessage((int) $ticket['id'], trim((string) $actor['first_name'].' '.(string) $actor['last_name']), 'Student', $data['body']);
         SupportTicket::update((int) $ticket['id'], ['status' => 'Open']);
 
         foreach (DB::table('users')->whereIn('role', ['Coordinator', 'Administrator'])->where('status', 'Active')->pluck('id') as $staffId) {
-            NotificationService::send((int) $staffId, 'Student Replied to Support Ticket', $ticket['student_name'] . ' replied to "' . $ticket['subject'] . '".', 'info', 'support', (string) $ticket['public_id']);
+            NotificationService::send((int) $staffId, 'Student Replied to Support Ticket', $ticket['student_name'].' replied to "'.$ticket['subject'].'".', 'info', 'support', (string) $ticket['public_id']);
         }
 
         session()->flash('status', 'Reply added to the ticket.');
 
-        return redirect(url('/student/support/' . $ticket['public_id']));
+        return redirect(url('/student/support/'.$ticket['public_id']));
     }
 
     public function close(Request $request, string $publicId)
@@ -231,10 +231,10 @@ final class SupportController extends Controller
         }
 
         SupportTicket::update((int) $ticket['id'], ['status' => 'Closed']);
-        AuditLogger::log('support.closed', 'Support Ticket Closed', $ticket['public_id'] . ' was closed by the student.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'amber', 'icon' => 'checkCircle', 'target_user_id' => (int) $actor['id']]);
+        AuditLogger::log('support.closed', 'Support Ticket Closed', $ticket['public_id'].' was closed by the student.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'amber', 'icon' => 'checkCircle', 'target_user_id' => (int) $actor['id']]);
         session()->flash('status', 'Ticket closed. Thank you for your feedback.');
 
-        return redirect(url('/student/support/' . $ticket['public_id']));
+        return redirect(url('/student/support/'.$ticket['public_id']));
     }
 
     public function rate(Request $request, string $publicId)
@@ -246,17 +246,17 @@ final class SupportController extends Controller
             throw new NotFoundHttpException('The requested support ticket could not be found.');
         }
 
-        if (!in_array($ticket['status'], ['Resolved', 'Closed'], true) || $ticket['rating'] !== null) {
+        if (! in_array($ticket['status'], ['Resolved', 'Closed'], true) || $ticket['rating'] !== null) {
             session()->flash('error', 'This ticket is not available for rating.');
 
-            return redirect(url('/student/support/' . $ticket['public_id']));
+            return redirect(url('/student/support/'.$ticket['public_id']));
         }
 
         $data = $this->validate($request, ['rating' => 'required|integer|min:1|max:5']);
         SupportTicket::update((int) $ticket['id'], ['rating' => (int) $data['rating']]);
         session()->flash('status', 'Thank you for rating the support you received.');
 
-        return redirect(url('/student/support/' . $ticket['public_id']));
+        return redirect(url('/student/support/'.$ticket['public_id']));
     }
 
     /** @return array{total:int,open:int,in_progress:int,resolved:int} */

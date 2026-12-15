@@ -13,8 +13,11 @@ use RuntimeException;
 class NvidiaService
 {
     protected ?string $apiKey;
+
     protected string $baseUrl;
+
     protected string $defaultModel;
+
     protected int $timeout;
 
     public function __construct()
@@ -30,7 +33,7 @@ class NvidiaService
      */
     public function isConfigured(): bool
     {
-        return !empty($this->apiKey);
+        return ! empty($this->apiKey);
     }
 
     /**
@@ -38,7 +41,7 @@ class NvidiaService
      */
     protected function client(): PendingRequest
     {
-        if (!$this->isConfigured()) {
+        if (! $this->isConfigured()) {
             throw new RuntimeException('NVIDIA_API_KEY is not configured in .env');
         }
 
@@ -55,8 +58,8 @@ class NvidiaService
     /**
      * Send a standard chat completion request.
      *
-     * @param array<int, array{role: string, content: string}> $messages
-     * @param array<string, mixed> $options
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  array<string, mixed>  $options
      */
     public function chat(array $messages, array $options = []): string
     {
@@ -85,13 +88,13 @@ class NvidiaService
     /**
      * Stream a chat completion response chunk-by-chunk using a callback.
      *
-     * @param array<int, array{role: string, content: string}> $messages
-     * @param callable(string $chunk): void $onChunk
-     * @param array<string, mixed> $options
+     * @param  array<int, array{role: string, content: string}>  $messages
+     * @param  callable(string $chunk): void  $onChunk
+     * @param  array<string, mixed>  $options
      */
     public function streamChat(array $messages, callable $onChunk, array $options = []): void
     {
-        if (!$this->isConfigured()) {
+        if (! $this->isConfigured()) {
             throw new RuntimeException('NVIDIA_API_KEY is not configured in .env');
         }
 
@@ -110,12 +113,12 @@ class NvidiaService
 
         $body = $response->toPsrResponse()->getBody();
 
-        while (!$body->eof()) {
+        while (! $body->eof()) {
             $line = trim($body->read(1024));
 
             foreach (explode("\n", $line) as $subLine) {
                 $subLine = trim($subLine);
-                if (!str_starts_with($subLine, 'data: ')) {
+                if (! str_starts_with($subLine, 'data: ')) {
                     continue;
                 }
 

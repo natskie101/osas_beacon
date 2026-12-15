@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class SupportTicket extends BaseModel
 {
     protected static string $table = 'support_tickets';
+
     protected static string $prefix = 'TCS';
+
     protected static array $fillable = [
         'student_user_id', 'student_name', 'student_email', 'student_id', 'program', 'category',
         'subject', 'description', 'priority', 'status', 'assigned_to', 'rating', 'submitted_at',
     ];
+
     protected static array $searchable = ['public_id', 'student_name', 'student_email', 'subject', 'description', 'category'];
 
     /** @return array{total:int,open:int,in_progress:int,resolved:int,closed:int,avg_rating:float} */

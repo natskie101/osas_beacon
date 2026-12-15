@@ -11,7 +11,7 @@ return [
     ],
     'from_address' => env('MAIL_FROM_ADDRESS', 'carlosnath991@gmail.com'),
     'from_name' => env('MAIL_FROM_NAME', 'BEACON OSAS Portal'),
-    'log_path' => BASE_PATH . '/storage/logs/mail.log',
+    'log_path' => BASE_PATH.'/storage/logs/mail.log',
 
     'mailers' => [
         'smtp' => [
@@ -26,7 +26,7 @@ return [
         ],
         'log' => [
             'transport' => 'log',
-            'path' => env('MAIL_LOG_PATH', BASE_PATH . '/storage/logs/mail.log'),
+            'path' => env('MAIL_LOG_PATH', BASE_PATH.'/storage/logs/mail.log'),
         ],
     ],
 ];

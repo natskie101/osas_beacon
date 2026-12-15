@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 use App\Auth\ArrayUser;
 use App\Enums\Role;
+use App\Support\Html;
 use Illuminate\Support\Facades\Auth;
 
-if (!function_exists('absolute_url')) {
+if (! function_exists('absolute_url')) {
     function absolute_url(string $path = ''): string
     {
         $configured = rtrim((string) config('app.url', ''), '/');
 
         if ($configured !== '') {
-            return $configured . ($path === '' ? '' : '/' . ltrim($path, '/'));
+            return $configured.($path === '' ? '' : '/'.ltrim($path, '/'));
         }
 
-        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        $secure = ! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 
-        return ($secure ? 'https' : 'http') . '://' . $host . url($path);
+        return ($secure ? 'https' : 'http').'://'.$host.url($path);
     }
 }
 
-if (!function_exists('auth_user')) {
+if (! function_exists('auth_user')) {
     function auth_user(): ?array
     {
         $user = Auth::user();
@@ -31,7 +32,7 @@ if (!function_exists('auth_user')) {
     }
 }
 
-if (!function_exists('auth_role')) {
+if (! function_exists('auth_role')) {
     function auth_role(): ?Role
     {
         $user = auth_user();
@@ -40,32 +41,32 @@ if (!function_exists('auth_role')) {
     }
 }
 
-if (!function_exists('initials')) {
+if (! function_exists('initials')) {
     function initials(?string $first, ?string $last): string
     {
         $a = strtoupper(substr(trim((string) $first), 0, 1));
         $b = strtoupper(substr(trim((string) $last), 0, 1));
 
-        return ($a . $b) ?: 'UC';
+        return ($a.$b) ?: 'UC';
     }
 }
 
-if (!function_exists('format_bytes')) {
+if (! function_exists('format_bytes')) {
     function format_bytes(int $bytes): string
     {
         if ($bytes < 1024) {
-            return $bytes . ' B';
+            return $bytes.' B';
         }
 
         if ($bytes < 1048576) {
-            return number_format($bytes / 1024, 1) . ' KB';
+            return number_format($bytes / 1024, 1).' KB';
         }
 
-        return number_format($bytes / 1048576, 1) . ' MB';
+        return number_format($bytes / 1048576, 1).' MB';
     }
 }
 
-if (!function_exists('google_drive_video_embed_url')) {
+if (! function_exists('google_drive_video_embed_url')) {
     function google_drive_video_embed_url(?string $url): ?string
     {
         $url = trim((string) $url);
@@ -79,12 +80,12 @@ if (!function_exists('google_drive_video_embed_url')) {
         $host = strtolower((string) ($parts['host'] ?? ''));
         $path = (string) ($parts['path'] ?? '');
 
-        if (!in_array($scheme, ['http', 'https'], true) || $host !== 'drive.google.com') {
+        if (! in_array($scheme, ['http', 'https'], true) || $host !== 'drive.google.com') {
             return null;
         }
 
         if (preg_match('~^/file/d/([A-Za-z0-9_-]+)(?:/(?:preview|view))?/?$~', $path, $matches) === 1) {
-            return 'https://drive.google.com/file/d/' . $matches[1] . '/preview';
+            return 'https://drive.google.com/file/d/'.$matches[1].'/preview';
         }
 
         if (in_array($path, ['/open', '/uc'], true)) {
@@ -92,7 +93,7 @@ if (!function_exists('google_drive_video_embed_url')) {
             $fileId = (string) ($query['id'] ?? '');
 
             if (preg_match('~^[A-Za-z0-9_-]+$~', $fileId) === 1) {
-                return 'https://drive.google.com/file/d/' . $fileId . '/preview';
+                return 'https://drive.google.com/file/d/'.$fileId.'/preview';
             }
         }
 
@@ -100,7 +101,7 @@ if (!function_exists('google_drive_video_embed_url')) {
     }
 }
 
-if (!function_exists('video_embed_url')) {
+if (! function_exists('video_embed_url')) {
     function video_embed_url(?string $url): ?string
     {
         $url = trim((string) $url);
@@ -116,19 +117,19 @@ if (!function_exists('video_embed_url')) {
         }
 
         if (preg_match('~youtu\.be/([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
-            return 'https://www.youtube.com/embed/' . $matches[1] . '?rel=0';
+            return 'https://www.youtube.com/embed/'.$matches[1].'?rel=0';
         }
 
         if (preg_match('~youtube\.com/watch\?.*v=([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
-            return 'https://www.youtube.com/embed/' . $matches[1] . '?rel=0';
+            return 'https://www.youtube.com/embed/'.$matches[1].'?rel=0';
         }
 
         if (preg_match('~youtube\.com/embed/([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
-            return 'https://www.youtube.com/embed/' . $matches[1] . '?rel=0';
+            return 'https://www.youtube.com/embed/'.$matches[1].'?rel=0';
         }
 
         if (preg_match('~vimeo\.com/(?:video/)?(\d+)~', $url, $matches) === 1) {
-            return 'https://player.vimeo.com/video/' . $matches[1] . '?rel=0';
+            return 'https://player.vimeo.com/video/'.$matches[1].'?rel=0';
         }
 
         // Fallback for other providers: only https URLs may be embedded, and
@@ -136,7 +137,7 @@ if (!function_exists('video_embed_url')) {
         if (
             str_starts_with(strtolower($url), 'https://')
             && filter_var($url, FILTER_VALIDATE_URL) !== false
-            && !str_contains($url, '@')
+            && ! str_contains($url, '@')
         ) {
             return $url;
         }
@@ -145,7 +146,7 @@ if (!function_exists('video_embed_url')) {
     }
 }
 
-if (!function_exists('fmt_date')) {
+if (! function_exists('fmt_date')) {
     function fmt_date(?string $value): string
     {
         if ($value === null || $value === '') {
@@ -158,7 +159,7 @@ if (!function_exists('fmt_date')) {
     }
 }
 
-if (!function_exists('fmt_datetime')) {
+if (! function_exists('fmt_datetime')) {
     function fmt_datetime(?string $value): string
     {
         if ($value === null || $value === '') {
@@ -171,7 +172,7 @@ if (!function_exists('fmt_datetime')) {
     }
 }
 
-if (!function_exists('time_ago')) {
+if (! function_exists('time_ago')) {
     function time_ago(?string $value): string
     {
         if ($value === null || $value === '') {
@@ -191,19 +192,19 @@ if (!function_exists('time_ago')) {
         }
 
         if ($diff < 60) {
-            return $diff . ' secs ago';
+            return $diff.' secs ago';
         }
 
         if ($diff < 3600) {
             $minutes = (int) round($diff / 60);
 
-            return $minutes . ($minutes === 1 ? ' min ago' : ' mins ago');
+            return $minutes.($minutes === 1 ? ' min ago' : ' mins ago');
         }
 
         if ($diff < 86400) {
             $hours = (int) round($diff / 3600);
 
-            return $hours . ($hours === 1 ? ' hr ago' : ' hrs ago');
+            return $hours.($hours === 1 ? ' hr ago' : ' hrs ago');
         }
 
         if ($diff < 172800) {
@@ -212,11 +213,11 @@ if (!function_exists('time_ago')) {
 
         $days = (int) round($diff / 86400);
 
-        return $days . ' days ago';
+        return $days.' days ago';
     }
 }
 
-if (!function_exists('db_datetime')) {
+if (! function_exists('db_datetime')) {
     function db_datetime(?string $value): ?string
     {
         if ($value === null || trim($value) === '') {
@@ -229,7 +230,7 @@ if (!function_exists('db_datetime')) {
     }
 }
 
-if (!function_exists('datetime_input')) {
+if (! function_exists('datetime_input')) {
     function datetime_input(?string $value): string
     {
         if ($value === null || trim($value) === '') {
@@ -242,21 +243,21 @@ if (!function_exists('datetime_input')) {
     }
 }
 
-if (!function_exists('body_html')) {
+if (! function_exists('body_html')) {
     function body_html(?string $value): string
     {
-        return App\Support\Html::clean($value);
+        return Html::clean($value);
     }
 }
 
-if (!function_exists('json_items')) {
+if (! function_exists('json_items')) {
     function json_items(mixed $value): array
     {
         if (is_array($value)) {
             return $value;
         }
 
-        if (!is_string($value) || trim($value) === '') {
+        if (! is_string($value) || trim($value) === '') {
             return [];
         }
 
@@ -266,7 +267,7 @@ if (!function_exists('json_items')) {
     }
 }
 
-if (!function_exists('status_class')) {
+if (! function_exists('status_class')) {
     function status_class(?string $status): string
     {
         $key = strtolower(str_replace([' ', '&'], ['-', ''], (string) $status));

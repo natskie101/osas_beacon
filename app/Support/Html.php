@@ -40,7 +40,7 @@ final class Html
             return '';
         }
 
-        $allowed = '<' . implode('><', self::ALLOWED_TAGS) . '>';
+        $allowed = '<'.implode('><', self::ALLOWED_TAGS).'>';
         $html = strip_tags($html, $allowed);
 
         // Rebuild each allowed tag with only whitelisted attributes.
@@ -52,7 +52,7 @@ final class Html
 
         // Escape any stray "<" that is not the start of a well-formed tag so a
         // browser cannot recover markup from malformed leftovers.
-        $lessThanEntity = '&' . 'lt;';
+        $lessThanEntity = '&'.'lt;';
         $html = preg_replace('~<(?![a-zA-Z/])~', $lessThanEntity, $html) ?? $html;
 
         return trim($html);
@@ -64,7 +64,7 @@ final class Html
         $tag = strtolower($match[1]);
         $attributeString = $match[2];
 
-        if (!in_array($tag, self::ALLOWED_TAGS, true)) {
+        if (! in_array($tag, self::ALLOWED_TAGS, true)) {
             return '';
         }
 
@@ -83,7 +83,7 @@ final class Html
                 $name = strtolower((string) $attribute[1]);
                 $value = (string) ($attribute[3] ?? $attribute[4] ?? '');
 
-                if (!in_array($name, $allowedAttributes, true)) {
+                if (! in_array($name, $allowedAttributes, true)) {
                     continue;
                 }
 
@@ -95,17 +95,17 @@ final class Html
                     }
                 }
 
-                if (in_array($name, ['colspan', 'rowspan'], true) && !ctype_digit($value)) {
+                if (in_array($name, ['colspan', 'rowspan'], true) && ! ctype_digit($value)) {
                     continue;
                 }
 
-                $kept[] = $name . '="' . htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+                $kept[] = $name.'="'.htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"';
             }
         }
 
         $slash = in_array($tag, self::VOID_TAGS, true) ? '/' : '';
 
-        return '<' . $tag . ($kept === [] ? '' : ' ' . implode(' ', $kept)) . $slash . '>';
+        return '<'.$tag.($kept === [] ? '' : ' '.implode(' ', $kept)).$slash.'>';
     }
 
     /**
@@ -126,7 +126,7 @@ final class Html
             return $value;
         }
 
-        if (str_starts_with($value, '/') && !str_starts_with($value, '//')) {
+        if (str_starts_with($value, '/') && ! str_starts_with($value, '//')) {
             return $value;
         }
 
@@ -151,6 +151,6 @@ final class Html
             return $text;
         }
 
-        return rtrim(mb_substr($text, 0, $limit)) . '…';
+        return rtrim(mb_substr($text, 0, $limit)).'…';
     }
 }

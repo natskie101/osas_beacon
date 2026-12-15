@@ -13,11 +13,11 @@ use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
 use App\Services\OrientationQuizService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use App\Support\Html;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class OrientationController extends Controller
@@ -103,7 +103,7 @@ final class OrientationController extends Controller
         AuditLogger::log(
             'orientation.created',
             'Orientation Module Created',
-            $module['title'] . ' (' . $module['public_id'] . ') was created.',
+            $module['title'].' ('.$module['public_id'].') was created.',
             ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'blue', 'icon' => 'graduation'],
         );
 
@@ -113,7 +113,7 @@ final class OrientationController extends Controller
 
         session()->flash('status', 'Orientation module created.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id']));
+        return redirect(url('/admin/orientation/'.$module['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -126,13 +126,13 @@ final class OrientationController extends Controller
         return view('admin/orientation/show', [
             'title' => $module['title'],
             'pageTitle' => $module['title'],
-            'pageSubtitle' => $module['public_id'] . ' · ' . $module['status'],
+            'pageSubtitle' => $module['public_id'].' · '.$module['status'],
             'pageKey' => 'orientation',
             'user' => $actor,
             'role' => $actor['role'],
             'module' => $module,
             'objectives' => json_items($module['objectives'] ?? null),
-            'mediaFile' => !empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null,
+            'mediaFile' => ! empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null,
             'quiz' => $quiz,
             'quizQuestionCount' => count($quizQuestions),
             'audit' => AuditLog::recent(20),
@@ -165,7 +165,7 @@ final class OrientationController extends Controller
         if ($media !== null) {
             $data['media_file_id'] = $media['file_id'];
 
-            if (!empty($module['media_file_id'])) {
+            if (! empty($module['media_file_id'])) {
                 $oldMedia = File::find((int) $module['media_file_id']);
             }
         }
@@ -186,7 +186,7 @@ final class OrientationController extends Controller
         AuditLogger::log(
             'orientation.updated',
             'Orientation Module Updated',
-            $updated['title'] . ' (' . $updated['public_id'] . ') was updated.',
+            $updated['title'].' ('.$updated['public_id'].') was updated.',
             ['entity_type' => 'orientation', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit'],
         );
 
@@ -196,28 +196,28 @@ final class OrientationController extends Controller
 
         session()->flash('status', 'Orientation module saved.');
 
-        return redirect(url('/admin/orientation/' . $updated['public_id']));
+        return redirect(url('/admin/orientation/'.$updated['public_id']));
     }
 
     public function publish(Request $request, string $publicId)
     {
         $module = $this->find($publicId);
         OrientationModule::update((int) $module['id'], ['status' => 'Published']);
-        AuditLogger::log('orientation.published', 'Orientation Module Published', $module['title'] . ' is now available to students.', ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'green', 'icon' => 'graduation']);
+        AuditLogger::log('orientation.published', 'Orientation Module Published', $module['title'].' is now available to students.', ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'green', 'icon' => 'graduation']);
         $this->announce($module);
         session()->flash('status', 'Orientation module published.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id']));
+        return redirect(url('/admin/orientation/'.$module['public_id']));
     }
 
     public function archive(Request $request, string $publicId)
     {
         $module = $this->find($publicId);
         OrientationModule::update((int) $module['id'], ['status' => 'Archived']);
-        AuditLogger::log('orientation.archived', 'Orientation Module Archived', $module['title'] . ' was archived.', ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'amber', 'icon' => 'fileText']);
+        AuditLogger::log('orientation.archived', 'Orientation Module Archived', $module['title'].' was archived.', ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'amber', 'icon' => 'fileText']);
         session()->flash('status', 'Orientation module archived.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id']));
+        return redirect(url('/admin/orientation/'.$module['public_id']));
     }
 
     /**
@@ -230,7 +230,7 @@ final class OrientationController extends Controller
         $module = $this->find($publicId);
 
         // Files first, so a storage failure can never leave a half-deleted record.
-        if (!empty($module['media_file_id'])) {
+        if (! empty($module['media_file_id'])) {
             $file = File::find((int) $module['media_file_id']);
 
             if ($file !== null) {
@@ -244,7 +244,7 @@ final class OrientationController extends Controller
         AuditLogger::log(
             'orientation.deleted',
             'Orientation Module Deleted',
-            $module['title'] . ' (' . $module['public_id'] . ') was deleted, together with its student progress and quiz attempts.',
+            $module['title'].' ('.$module['public_id'].') was deleted, together with its student progress and quiz attempts.',
             ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'red', 'icon' => 'trash'],
         );
         session()->flash('status', 'Orientation module deleted.');
@@ -287,7 +287,7 @@ final class OrientationController extends Controller
         $questions = [];
 
         foreach ($rawQuestions as $raw) {
-            if (!is_array($raw)) {
+            if (! is_array($raw)) {
                 continue;
             }
 
@@ -336,7 +336,7 @@ final class OrientationController extends Controller
         $title = trim((string) ($quiz['title'] ?? ''));
 
         if ($title === '') {
-            $title = trim((string) $request->string('title')) . ' Assessment';
+            $title = trim((string) $request->string('title')).' Assessment';
         }
 
         $status = in_array((string) ($quiz['status'] ?? 'Draft'), ['Draft', 'Published'], true)
@@ -372,7 +372,7 @@ final class OrientationController extends Controller
             return;
         }
 
-        if (!in_array($contentType, ['File', 'Link'], true)) {
+        if (! in_array($contentType, ['File', 'Link'], true)) {
             $data['content_type'] = 'File';
         }
 
@@ -380,7 +380,7 @@ final class OrientationController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $actor
      * @return array{file_id:int,name:string,size:string}|null
      */
     private function storeMedia(Request $request, array $actor): ?array
@@ -422,13 +422,13 @@ final class OrientationController extends Controller
      * transition into Published, so saving an already-live module does not
      * re-notify everyone.
      *
-     * @param array<string, mixed> $module
+     * @param  array<string, mixed>  $module
      */
     private function announce(array $module): void
     {
         AudienceService::notify(
             (string) $module['audience'],
-            'New orientation module: ' . $module['title'],
+            'New orientation module: '.$module['title'],
             Html::summary((string) ($module['description'] ?? ''), 180),
             'info',
             'orientation',
@@ -469,7 +469,7 @@ final class OrientationController extends Controller
             'title' => $isEdit ? 'Edit Orientation Module' : 'Add Orientation Module',
             'pageTitle' => $isEdit ? 'Edit Orientation Module' : 'Add Orientation Module',
             'pageSubtitle' => $isEdit
-                ? 'Update the learning content and publication state for ' . $module['public_id'] . '.'
+                ? 'Update the learning content and publication state for '.$module['public_id'].'.'
                 : 'Create a new onboarding module for the student orientation track.',
             'pageKey' => 'orientation',
             'user' => $actor,
@@ -477,7 +477,7 @@ final class OrientationController extends Controller
             'module' => $module,
             'values' => $values,
             'errors' => session('errors', []),
-            'mediaFile' => $isEdit && !empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null,
+            'mediaFile' => $isEdit && ! empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null,
         ]);
     }
 
@@ -499,8 +499,8 @@ final class OrientationController extends Controller
             'attachments_count' => 'nullable|integer|min:0|max:100',
             'video_url' => 'nullable|string|max:500',
         ]);
-        $data['mandatory'] = !empty($data['mandatory']) ? 1 : 0;
-        $data['compliance_deadline'] = !empty($data['compliance_deadline'])
+        $data['mandatory'] = ! empty($data['mandatory']) ? 1 : 0;
+        $data['compliance_deadline'] = ! empty($data['compliance_deadline'])
             ? date('Y-m-d', strtotime((string) $data['compliance_deadline']))
             : null;
         $data['attachments_count'] = (int) ($data['attachments_count'] ?? 0);

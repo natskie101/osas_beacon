@@ -28,7 +28,7 @@ final class ForgotPasswordController extends Controller
 
     public function store(Request $request)
     {
-        $data = (new ForgotPasswordRequest())->validate($request);
+        $data = (new ForgotPasswordRequest)->validate($request);
         $user = User::findByEmail($data['email']);
 
         if ($user !== null) {
@@ -37,19 +37,19 @@ final class ForgotPasswordController extends Controller
             $sent = Mailer::send(
                 (string) $user['email'],
                 'Your BEACON OSAS Password Reset Code',
-                "Hello " . User::fullName($user) . ",\n\n"
-                . "Your 6-digit password reset code is: " . $code . "\n\n"
-                . "This code expires in 15 minutes.\n\n"
-                . "If you did not request this, you can ignore this message.\n",
+                'Hello '.User::fullName($user).",\n\n"
+                .'Your 6-digit password reset code is: '.$code."\n\n"
+                ."This code expires in 15 minutes.\n\n"
+                ."If you did not request this, you can ignore this message.\n",
             );
 
-            if (!$sent) {
+            if (! $sent) {
                 PasswordReset::deleteForEmail((string) $user['email']);
             } else {
                 AuditLogger::log(
                     'auth.password_reset_requested',
                     'Password Reset Requested',
-                    'A password reset code was requested for ' . $user['email'] . '.',
+                    'A password reset code was requested for '.$user['email'].'.',
                     [
                         'target_user_id' => (int) $user['id'],
                         'entity_type' => 'user',

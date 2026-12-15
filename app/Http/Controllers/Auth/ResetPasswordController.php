@@ -58,7 +58,7 @@ final class ResetPasswordController extends Controller
 
     public function showNew(Request $request)
     {
-        if (!session('password_reset_verified')) {
+        if (! session('password_reset_verified')) {
             session()->flash('error', 'Please verify your reset code first.');
 
             return redirect(url('/forgot-password'));
@@ -74,13 +74,13 @@ final class ResetPasswordController extends Controller
 
     public function storeNew(Request $request)
     {
-        if (!session('password_reset_verified')) {
+        if (! session('password_reset_verified')) {
             session()->flash('error', 'Please verify your reset code first.');
 
             return redirect(url('/forgot-password'));
         }
 
-        $data = (new ResetPasswordRequest())->validate($request);
+        $data = (new ResetPasswordRequest)->validate($request);
         $email = (string) session('password_reset_email', '');
         $resetId = (int) session('password_reset_id', 0);
         $userId = (int) session('password_reset_user_id', 0);
@@ -103,7 +103,7 @@ final class ResetPasswordController extends Controller
         AuditLogger::log(
             'auth.password_reset',
             'Password Changed',
-            'The portal password was reset for ' . $email . '.',
+            'The portal password was reset for '.$email.'.',
             [
                 'target_user_id' => $userId,
                 'entity_type' => 'user',

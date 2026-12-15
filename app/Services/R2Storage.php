@@ -25,7 +25,9 @@ use RuntimeException;
 final class R2Storage
 {
     private const ALGORITHM = 'AWS4-HMAC-SHA256';
+
     private const REGION = 'auto';
+
     private const SERVICE = 's3';
 
     /** Long enough to finish watching a module in one sitting. */
@@ -80,7 +82,7 @@ final class R2Storage
             self::secretAccessKey(),
         );
 
-        $url = $endpoint . self::canonicalUri($key);
+        $url = $endpoint.self::canonicalUri($key);
         $lastError = '';
 
         // A fresh stream per attempt: Guzzle consumes the body, so a retry
@@ -108,7 +110,7 @@ final class R2Storage
                 // ConnectException / RequestException extend RuntimeException, so
                 // without this they would surface as if R2 had rejected the
                 // object. Retry them like the network blips they usually are.
-                $lastError = 'R2 could not be reached: ' . $exception->getMessage();
+                $lastError = 'R2 could not be reached: '.$exception->getMessage();
             } finally {
                 if (is_resource($stream)) {
                     fclose($stream);
@@ -155,7 +157,7 @@ final class R2Storage
 
         $query = self::queryString([
             'X-Amz-Algorithm' => self::ALGORITHM,
-            'X-Amz-Credential' => self::accessKeyId() . '/' . $scope,
+            'X-Amz-Credential' => self::accessKeyId().'/'.$scope,
             'X-Amz-Date' => $timestamp,
             'X-Amz-Expires' => (string) self::PRESIGN_TTL,
             'X-Amz-SignedHeaders' => 'host',
@@ -172,7 +174,7 @@ final class R2Storage
 
         $signature = self::signature($canonicalRequest, $timestamp, $scope, self::secretAccessKey());
 
-        return $endpoint . self::canonicalUri($key) . '?' . $query . '&X-Amz-Signature=' . $signature;
+        return $endpoint.self::canonicalUri($key).'?'.$query.'&X-Amz-Signature='.$signature;
     }
 
     /**
@@ -183,7 +185,7 @@ final class R2Storage
      */
     public static function delete(string $key): void
     {
-        if (!self::configured()) {
+        if (! self::configured()) {
             return;
         }
 
@@ -204,7 +206,7 @@ final class R2Storage
             self::secretAccessKey(),
         );
 
-        $response = self::client()->request('DELETE', $endpoint . self::canonicalUri($key), [
+        $response = self::client()->request('DELETE', $endpoint.self::canonicalUri($key), [
             'headers' => [
                 'Authorization' => $authorization,
                 'x-amz-content-sha256' => $headerValues['x-amz-content-sha256'],
@@ -252,14 +254,14 @@ final class R2Storage
     /** @return array{0: string, 1: string} [base endpoint, host] */
     private static function endpoint(): array
     {
-        $host = self::accountId() . '.r2.cloudflarestorage.com';
+        $host = self::accountId().'.r2.cloudflarestorage.com';
 
-        return ['https://' . $host, $host];
+        return ['https://'.$host, $host];
     }
 
     private static function assertConfigured(): void
     {
-        if (!self::configured()) {
+        if (! self::configured()) {
             throw new RuntimeException('Cloudflare R2 storage is not configured.');
         }
     }
@@ -279,7 +281,7 @@ final class R2Storage
 
     private static function credentialScope(string $date, string $region = self::REGION, string $service = self::SERVICE): string
     {
-        return $date . '/' . $region . '/' . $service . '/aws4_request';
+        return $date.'/'.$region.'/'.$service.'/aws4_request';
     }
 
     /**
@@ -292,14 +294,14 @@ final class R2Storage
             explode('/', ltrim(str_replace('\\', '/', $key), '/')),
         );
 
-        return '/' . self::bucket() . '/' . implode('/', $segments);
+        return '/'.self::bucket().'/'.implode('/', $segments);
     }
 
     /**
      * Query string sorted by name, RFC 3986 encoded — the order the canonical
      * request needs, which is also the order the URL must use.
      *
-     * @param array<string, string> $parameters
+     * @param  array<string, string>  $parameters
      */
     private static function queryString(array $parameters): string
     {
@@ -307,15 +309,15 @@ final class R2Storage
 
         $pairs = [];
         foreach ($parameters as $name => $value) {
-            $pairs[] = rawurlencode($name) . '=' . rawurlencode($value);
+            $pairs[] = rawurlencode($name).'='.rawurlencode($value);
         }
 
         return implode('&', $pairs);
     }
 
     /**
-     * @param list<string> $signedHeaders lower-case names, ascending
-     * @param array<string, string> $headerValues lower-case name => value
+     * @param  list<string>  $signedHeaders  lower-case names, ascending
+     * @param  array<string, string>  $headerValues  lower-case name => value
      */
     private static function canonicalRequest(
         string $method,
@@ -328,28 +330,28 @@ final class R2Storage
         $canonicalHeaders = '';
 
         foreach ($signedHeaders as $name) {
-            $canonicalHeaders .= $name . ':' . trim($headerValues[$name] ?? '') . "\n";
+            $canonicalHeaders .= $name.':'.trim($headerValues[$name] ?? '')."\n";
         }
 
-        return $method . "\n"
-            . $path . "\n"
-            . $query . "\n"
-            . $canonicalHeaders . "\n"
-            . implode(';', $signedHeaders) . "\n"
-            . $payloadHash;
+        return $method."\n"
+            .$path."\n"
+            .$query."\n"
+            .$canonicalHeaders."\n"
+            .implode(';', $signedHeaders)."\n"
+            .$payloadHash;
     }
 
     private static function stringToSign(string $canonicalRequest, string $timestamp, string $scope): string
     {
-        return self::ALGORITHM . "\n"
-            . $timestamp . "\n"
-            . $scope . "\n"
-            . hash('sha256', $canonicalRequest);
+        return self::ALGORITHM."\n"
+            .$timestamp."\n"
+            .$scope."\n"
+            .hash('sha256', $canonicalRequest);
     }
 
     private static function signingKey(string $date, string $secret, string $region = self::REGION, string $service = self::SERVICE): string
     {
-        $key = hash_hmac('sha256', $date, 'AWS4' . $secret, true);
+        $key = hash_hmac('sha256', $date, 'AWS4'.$secret, true);
         $key = hash_hmac('sha256', $region, $key, true);
         $key = hash_hmac('sha256', $service, $key, true);
 
@@ -372,7 +374,7 @@ final class R2Storage
     }
 
     /**
-     * @param list<string> $signedHeaders
+     * @param  list<string>  $signedHeaders
      */
     private static function authorization(
         string $canonicalRequest,

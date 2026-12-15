@@ -13,8 +13,7 @@ class AiChatController extends Controller
 {
     public function __construct(
         protected NvidiaService $nvidia
-    ) {
-    }
+    ) {}
 
     /**
      * Standard JSON chat response.
@@ -25,7 +24,7 @@ class AiChatController extends Controller
             'prompt' => 'required|string|max:4000',
         ]);
 
-        if (!$this->nvidia->isConfigured()) {
+        if (! $this->nvidia->isConfigured()) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'NVIDIA_API_KEY is not configured in .env',
@@ -55,9 +54,9 @@ class AiChatController extends Controller
         // Clamp untrusted GET input to the same limit the JSON endpoint enforces.
         $prompt = mb_substr(trim((string) $request->query('prompt', 'Hello')), 0, 4000) ?: 'Hello';
 
-        if (!$this->nvidia->isConfigured()) {
+        if (! $this->nvidia->isConfigured()) {
             return response()->stream(function () {
-                echo "data: " . json_encode(['error' => 'NVIDIA_API_KEY is not configured in .env']) . "\n\n";
+                echo 'data: '.json_encode(['error' => 'NVIDIA_API_KEY is not configured in .env'])."\n\n";
             }, 503, [
                 'Content-Type' => 'text/event-stream',
             ]);
@@ -70,7 +69,7 @@ class AiChatController extends Controller
                     ['role' => 'user', 'content' => $prompt],
                 ],
                 onChunk: function (string $chunk) {
-                    echo "data: " . json_encode(['text' => $chunk]) . "\n\n";
+                    echo 'data: '.json_encode(['text' => $chunk])."\n\n";
                     if (ob_get_level() > 0) {
                         ob_flush();
                     }

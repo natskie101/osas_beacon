@@ -12,11 +12,11 @@ use App\Models\LostFoundItem;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
-use Illuminate\Http\Request;
 use App\Support\Response;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class LostFoundController extends Controller
@@ -89,7 +89,7 @@ final class LostFoundController extends Controller
         $csv = (string) stream_get_contents($stream);
         fclose($stream);
 
-        return Response::download('lost-found-items.csv', "\xEF\xBB\xBF" . $csv, 'text/csv; charset=UTF-8');
+        return Response::download('lost-found-items.csv', "\xEF\xBB\xBF".$csv, 'text/csv; charset=UTF-8');
     }
 
     public function create(Request $request)
@@ -117,10 +117,10 @@ final class LostFoundController extends Controller
             DB::table('files')->where('id', (int) $image['file_id'])->update(['entity_id' => (string) $item['public_id']]);
         }
 
-        AuditLogger::log('lost_found.created', 'Lost & Found Item Posted', $item['title'] . ' (' . $item['public_id'] . ') was posted.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'blue', 'icon' => 'search']);
+        AuditLogger::log('lost_found.created', 'Lost & Found Item Posted', $item['title'].' ('.$item['public_id'].') was posted.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'blue', 'icon' => 'search']);
         session()->flash('status', 'Lost & found item posted.');
 
-        return redirect(url('/admin/lost-found/' . $item['public_id']));
+        return redirect(url('/admin/lost-found/'.$item['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -131,13 +131,13 @@ final class LostFoundController extends Controller
         return view('admin/lost-found/show', [
             'title' => $item['title'],
             'pageTitle' => $item['title'],
-            'pageSubtitle' => $item['type'] . ' · ' . $item['public_id'] . ' · ' . $item['status'],
+            'pageSubtitle' => $item['type'].' · '.$item['public_id'].' · '.$item['status'],
             'pageKey' => 'lost-found',
             'user' => $actor,
             'role' => $actor['role'],
             'item' => $item,
             'claims' => LostFoundItem::claimsFor((int) $item['id']),
-            'imageFile' => !empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
+            'imageFile' => ! empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
             'audit' => AuditLog::recent(20),
         ]);
     }
@@ -157,7 +157,7 @@ final class LostFoundController extends Controller
         if ($image !== null) {
             $data['image_file_id'] = $image['file_id'];
 
-            if (!empty($item['image_file_id'])) {
+            if (! empty($item['image_file_id'])) {
                 $oldImage = File::find((int) $item['image_file_id']);
             }
         }
@@ -174,10 +174,10 @@ final class LostFoundController extends Controller
             }
         }
 
-        AuditLogger::log('lost_found.updated', 'Lost & Found Item Updated', $updated['title'] . ' (' . $updated['public_id'] . ') was updated.', ['entity_type' => 'lost_found', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
+        AuditLogger::log('lost_found.updated', 'Lost & Found Item Updated', $updated['title'].' ('.$updated['public_id'].') was updated.', ['entity_type' => 'lost_found', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
         session()->flash('status', 'Lost & found item saved.');
 
-        return redirect(url('/admin/lost-found/' . $updated['public_id']));
+        return redirect(url('/admin/lost-found/'.$updated['public_id']));
     }
 
     public function approveClaim(Request $request, string $publicId, string $claimId)
@@ -186,19 +186,19 @@ final class LostFoundController extends Controller
         $claim = $this->claim($claimId, (int) $item['id']);
         LostFoundClaim::update((int) $claim['id'], [
             'status' => 'Verified',
-            'verified_by' => trim(auth_user()['first_name'] . ' ' . auth_user()['last_name']),
+            'verified_by' => trim(auth_user()['first_name'].' '.auth_user()['last_name']),
             'verified_at' => date('Y-m-d H:i:s'),
         ]);
         LostFoundItem::update((int) $item['id'], ['status' => 'Claim Pending']);
 
-        if (!empty($claim['claimant_user_id'])) {
-            NotificationService::send((int) $claim['claimant_user_id'], 'Ownership Claim Verified', 'Your claim for "' . $item['title'] . '" has been verified. Please coordinate with OSAS for release of the item.', 'success', 'lost_found', (string) $item['public_id']);
-            AuditLogger::log('lost_found.claim_verified', 'Ownership Claim Verified', 'Claim ' . $claim['public_id'] . ' for ' . $item['title'] . ' was verified.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'green', 'icon' => 'checkCircle', 'target_user_id' => (int) $claim['claimant_user_id']]);
+        if (! empty($claim['claimant_user_id'])) {
+            NotificationService::send((int) $claim['claimant_user_id'], 'Ownership Claim Verified', 'Your claim for "'.$item['title'].'" has been verified. Please coordinate with OSAS for release of the item.', 'success', 'lost_found', (string) $item['public_id']);
+            AuditLogger::log('lost_found.claim_verified', 'Ownership Claim Verified', 'Claim '.$claim['public_id'].' for '.$item['title'].' was verified.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'green', 'icon' => 'checkCircle', 'target_user_id' => (int) $claim['claimant_user_id']]);
         }
 
         session()->flash('status', 'Ownership claim verified.');
 
-        return redirect(url('/admin/lost-found/' . $item['public_id']));
+        return redirect(url('/admin/lost-found/'.$item['public_id']));
     }
 
     public function rejectClaim(Request $request, string $publicId, string $claimId)
@@ -207,38 +207,38 @@ final class LostFoundController extends Controller
         $claim = $this->claim($claimId, (int) $item['id']);
         LostFoundClaim::update((int) $claim['id'], [
             'status' => 'Rejected',
-            'verified_by' => trim(auth_user()['first_name'] . ' ' . auth_user()['last_name']),
+            'verified_by' => trim(auth_user()['first_name'].' '.auth_user()['last_name']),
             'verified_at' => date('Y-m-d H:i:s'),
         ]);
 
-        if (!empty($claim['claimant_user_id'])) {
-            NotificationService::send((int) $claim['claimant_user_id'], 'Ownership Claim Rejected', 'Your claim for "' . $item['title'] . '" could not be verified. Contact OSAS if you have additional proof.', 'warning', 'lost_found', (string) $item['public_id']);
+        if (! empty($claim['claimant_user_id'])) {
+            NotificationService::send((int) $claim['claimant_user_id'], 'Ownership Claim Rejected', 'Your claim for "'.$item['title'].'" could not be verified. Contact OSAS if you have additional proof.', 'warning', 'lost_found', (string) $item['public_id']);
         }
 
-        AuditLogger::log('lost_found.claim_rejected', 'Ownership Claim Rejected', 'Claim ' . $claim['public_id'] . ' for ' . $item['title'] . ' was rejected.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'close']);
+        AuditLogger::log('lost_found.claim_rejected', 'Ownership Claim Rejected', 'Claim '.$claim['public_id'].' for '.$item['title'].' was rejected.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'close']);
         session()->flash('status', 'Ownership claim rejected.');
 
-        return redirect(url('/admin/lost-found/' . $item['public_id']));
+        return redirect(url('/admin/lost-found/'.$item['public_id']));
     }
 
     public function markReturned(Request $request, string $publicId)
     {
         $item = $this->find($publicId);
         LostFoundItem::update((int) $item['id'], ['status' => 'Returned']);
-        AuditLogger::log('lost_found.returned', 'Item Marked Returned', $item['title'] . ' was marked as returned.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'green', 'icon' => 'checkCircle']);
+        AuditLogger::log('lost_found.returned', 'Item Marked Returned', $item['title'].' was marked as returned.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'green', 'icon' => 'checkCircle']);
         session()->flash('status', 'Item marked as returned.');
 
-        return redirect(url('/admin/lost-found/' . $item['public_id']));
+        return redirect(url('/admin/lost-found/'.$item['public_id']));
     }
 
     public function archive(Request $request, string $publicId)
     {
         $item = $this->find($publicId);
         LostFoundItem::update((int) $item['id'], ['status' => 'Archived']);
-        AuditLogger::log('lost_found.archived', 'Lost & Found Item Archived', $item['title'] . ' was archived.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'fileText']);
+        AuditLogger::log('lost_found.archived', 'Lost & Found Item Archived', $item['title'].' was archived.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'fileText']);
         session()->flash('status', 'Item archived.');
 
-        return redirect(url('/admin/lost-found/' . $item['public_id']));
+        return redirect(url('/admin/lost-found/'.$item['public_id']));
     }
 
     public function downloadImage(Request $request, string $publicId)
@@ -257,7 +257,7 @@ final class LostFoundController extends Controller
 
         $mime = (string) ($file['mime_type'] ?? '');
 
-        if (!\in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        if (! \in_array($mime, ['image/jpeg', 'image/png'], true)) {
             throw new NotFoundHttpException('No image is attached to this item.');
         }
 
@@ -265,7 +265,7 @@ final class LostFoundController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $actor
      * @return array{file_id:int,name:string,size:string}|null
      */
     private function storeImage(Request $request, array $actor): ?array
@@ -325,14 +325,14 @@ final class LostFoundController extends Controller
         return view('admin/lost-found/form', [
             'title' => $isEdit ? 'Edit Lost & Found Item' : 'Post Lost & Found Item',
             'pageTitle' => $isEdit ? 'Edit Lost & Found Item' : 'Post Lost & Found Item',
-            'pageSubtitle' => $isEdit ? 'Update the item record and custody details for ' . $item['public_id'] . '.' : 'Record a lost or found item received by OSAS.',
+            'pageSubtitle' => $isEdit ? 'Update the item record and custody details for '.$item['public_id'].'.' : 'Record a lost or found item received by OSAS.',
             'pageKey' => 'lost-found',
             'user' => $actor,
             'role' => $actor['role'],
             'item' => $item,
             'values' => $values,
             'errors' => session('errors', []),
-            'imageFile' => $isEdit && !empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
+            'imageFile' => $isEdit && ! empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
         ]);
     }
 

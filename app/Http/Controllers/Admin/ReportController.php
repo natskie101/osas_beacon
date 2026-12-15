@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\OrientationReportService;
 use App\Support\Exceptions\NotFoundHttpException;
-use Illuminate\Http\Request;
 use App\Support\Response;
+use Illuminate\Http\Request;
 
 final class ReportController extends Controller
 {
@@ -39,7 +39,7 @@ final class ReportController extends Controller
         }
 
         if ($period === '30' || $period === '90') {
-            $cutoff = date('Y-m-d H:i:s', strtotime('-' . $period . ' days'));
+            $cutoff = date('Y-m-d H:i:s', strtotime('-'.$period.' days'));
 
             $modules = array_values(array_filter(
                 $modules,
@@ -76,7 +76,7 @@ final class ReportController extends Controller
         return view('admin/reports/module', [
             'title' => $module['title'],
             'pageTitle' => $module['title'],
-            'pageSubtitle' => $module['public_id'] . ' · ' . $module['version'] . ' · ' . $module['category'],
+            'pageSubtitle' => $module['public_id'].' · '.$module['version'].' · '.$module['category'],
             'pageKey' => 'reports',
             'user' => $actor,
             'role' => $actor['role'],
@@ -95,7 +95,7 @@ final class ReportController extends Controller
 
         $csv = $this->completionCsv($module);
 
-        return Response::download($module['public_id'] . '-completions.csv', "\xEF\xBB\xBF" . $csv, 'text/csv; charset=UTF-8');
+        return Response::download($module['public_id'].'-completions.csv', "\xEF\xBB\xBF".$csv, 'text/csv; charset=UTF-8');
     }
 
     public function moduleExcel(Request $request, string $publicId)
@@ -111,17 +111,17 @@ final class ReportController extends Controller
 
         foreach ($rows as $row) {
             $html .= '<tr>'
-                . '<td>' . e((string) $row['student_id']) . '</td>'
-                . '<td>' . e(trim((string) $row['first_name'] . ' ' . (string) $row['last_name'])) . '</td>'
-                . '<td>' . e((string) $row['program']) . '</td>'
-                . '<td>' . e((string) $row['year_level']) . '</td>'
-                . '<td>' . e((string) $row['completed_at']) . '</td>'
-                . '</tr>';
+                .'<td>'.e((string) $row['student_id']).'</td>'
+                .'<td>'.e(trim((string) $row['first_name'].' '.(string) $row['last_name'])).'</td>'
+                .'<td>'.e((string) $row['program']).'</td>'
+                .'<td>'.e((string) $row['year_level']).'</td>'
+                .'<td>'.e((string) $row['completed_at']).'</td>'
+                .'</tr>';
         }
 
         $html .= '</tbody></table>';
 
-        return Response::download($module['public_id'] . '-completions.xls', $html, 'application/vnd.ms-excel');
+        return Response::download($module['public_id'].'-completions.xls', $html, 'application/vnd.ms-excel');
     }
 
     /** @param array<string, mixed> $module */
@@ -133,7 +133,7 @@ final class ReportController extends Controller
         foreach (OrientationReportService::completions((int) $module['id']) as $row) {
             fputcsv($stream, [
                 $row['student_id'],
-                trim((string) $row['first_name'] . ' ' . (string) $row['last_name']),
+                trim((string) $row['first_name'].' '.(string) $row['last_name']),
                 $row['program'],
                 $row['year_level'],
                 $row['completed_at'],

@@ -23,16 +23,17 @@ use App\Services\AudienceService;
 use App\Services\OrientationReportService;
 use App\Services\ReportService;
 use App\Services\TechnicalAdminOverview;
+use Illuminate\Contracts\Console\Kernel;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 /** Recursively drop PDO FETCH_BOTH integer artifacts and stabilise key order. */
 function normalize_tree(mixed $value): mixed
 {
-    if (!is_array($value)) {
+    if (! is_array($value)) {
         return $value;
     }
 
@@ -60,13 +61,13 @@ function normalize_tree(mixed $value): mixed
     $allIntKeys = true;
 
     foreach (array_keys($out) as $key) {
-        if (!is_int($key)) {
+        if (! is_int($key)) {
             $allIntKeys = false;
             break;
         }
     }
 
-    if (!$allIntKeys) {
+    if (! $allIntKeys) {
         ksort($out);
     }
 
@@ -79,7 +80,7 @@ $add = static function (string $key, callable $fn) use (&$snapshot): void {
     try {
         $snapshot[$key] = $fn();
     } catch (Throwable $exception) {
-        $snapshot[$key] = 'EXCEPTION ' . get_class($exception) . ': ' . $exception->getMessage();
+        $snapshot[$key] = 'EXCEPTION '.get_class($exception).': '.$exception->getMessage();
     }
 };
 
@@ -154,16 +155,16 @@ $add('ReportService.dataset-unknown-type', static fn (): mixed => ReportService:
 
 // ---------------------------------------------------------------------------
 
-$out = $argv[1] ?? ($root . '/scripts/service-snapshot.json');
+$out = $argv[1] ?? ($root.'/scripts/service-snapshot.json');
 $json = json_encode(
     normalize_tree($snapshot),
     JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
 );
 
 if ($json === false) {
-    fwrite(STDERR, 'json_encode failed: ' . json_last_error_msg() . PHP_EOL);
+    fwrite(STDERR, 'json_encode failed: '.json_last_error_msg().PHP_EOL);
     exit(1);
 }
 
-file_put_contents($out, $json . "\n");
+file_put_contents($out, $json."\n");
 echo 'Wrote ', $out, ' (', count($snapshot), ' entries)', PHP_EOL;

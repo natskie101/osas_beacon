@@ -44,7 +44,7 @@ final class ArrayUserProvider implements UserProvider
     {
         $email = $credentials['email'] ?? null;
 
-        if (!is_string($email) || $email === '') {
+        if (! is_string($email) || $email === '') {
             return null;
         }
 
@@ -58,7 +58,7 @@ final class ArrayUserProvider implements UserProvider
     {
         $password = $credentials['password'] ?? null;
 
-        if (!$user instanceof ArrayUser || !is_string($password)) {
+        if (! $user instanceof ArrayUser || ! is_string($password)) {
             return false;
         }
 

@@ -38,7 +38,7 @@ final class RegisterController extends Controller
 
     public function store(Request $request)
     {
-        $data = (new RegisterStudentRequest())->validate($request);
+        $data = (new RegisterStudentRequest)->validate($request);
         $file = $this->uploadedFile($request, 'school_id');
 
         if ($file === null || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {

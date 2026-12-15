@@ -27,27 +27,28 @@ use App\Services\NotificationService;
 use App\Services\OrientationQuizService;
 use App\Services\UserService;
 use App\Support\Exceptions\ForbiddenHttpException;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 $failures = [];
 $completed = false;
 
 register_shutdown_function(static function () use (&$completed): void {
-    if (!$completed) {
+    if (! $completed) {
         // An uncaught exception escaped the probe: never report success.
         exit(1);
     }
 });
 
 $check = static function (string $name, bool $ok, string $detail = '') use (&$failures): void {
-    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — ' . $detail, PHP_EOL;
+    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — '.$detail, PHP_EOL;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures[] = $name;
     }
 };
@@ -118,7 +119,7 @@ $check('audit.cleanup', DB::table('audit_log')->where('action', 'probe.audit')->
 
 $guarded(static function () use ($check, $isDatetime): void {
     $id = NotificationService::send(1, 'Probe Notification', 'Probe message', 'info', 'probe', 'PROBE-4B');
-    $check('notification.send-id', is_int($id) && $id > 0, 'got ' . var_export($id, true));
+    $check('notification.send-id', is_int($id) && $id > 0, 'got '.var_export($id, true));
 
     $row = is_int($id) && $id > 0 ? DB::table('notifications')->where('id', $id)->first() : null;
     $check('notification.insert', $row !== null, $row === null ? 'row missing' : 'ok');
@@ -159,7 +160,7 @@ $check('throttle.fresh', LoginThrottle::tooManyAttempts($email) === false);
 
 LoginThrottle::recordFailure($email, $ip);
 $firstCount = DB::table('login_attempts')->where('email', $email)->where('ip_address', $ip)->count();
-$check('throttle.record', $firstCount === 1, 'count=' . $firstCount);
+$check('throttle.record', $firstCount === 1, 'count='.$firstCount);
 $check('throttle.input-normalisation', LoginThrottle::tooManyAttempts('  PROBE-THROTTLE@Example.com  ') === false);
 $check('throttle.below-limit', LoginThrottle::tooManyAttempts($email) === false);
 
@@ -168,7 +169,7 @@ for ($attempt = 0; $attempt < 4; $attempt++) {
 }
 
 $finalCount = DB::table('login_attempts')->where('email', $email)->where('ip_address', $ip)->count();
-$check('throttle.accumulated', $finalCount === 5, 'count=' . $finalCount);
+$check('throttle.accumulated', $finalCount === 5, 'count='.$finalCount);
 // Counting is per ACCOUNT: no IP argument exists, so rotating the source
 // address can never reset the counter for the account being guessed.
 $check('throttle.blocked', LoginThrottle::tooManyAttempts($email) === true);
@@ -176,13 +177,13 @@ $check('throttle.other-account-unaffected', LoginThrottle::tooManyAttempts('othe
 
 LoginThrottle::clear($email);
 $clearedCount = DB::table('login_attempts')->where('email', $email)->where('ip_address', $ip)->count();
-$check('throttle.clear', $clearedCount === 0, 'count=' . $clearedCount);
+$check('throttle.clear', $clearedCount === 0, 'count='.$clearedCount);
 $check('throttle.clear-unblocks', LoginThrottle::tooManyAttempts($email) === false);
 
 $check(
     'throttle.net-zero',
     (int) DB::table('login_attempts')->count() === $loginAttemptsBefore,
-    'before=' . $loginAttemptsBefore . ' after=' . DB::table('login_attempts')->count(),
+    'before='.$loginAttemptsBefore.' after='.DB::table('login_attempts')->count(),
 );
 
 // ---------------------------------------------------------------------------
@@ -215,7 +216,7 @@ $guarded(static function () use ($check, $fileId): void {
 // FileStorage::storeUpload — static schema check (needs a real HTTP upload).
 // ---------------------------------------------------------------------------
 
-$source = (string) file_get_contents($root . '/app/Services/FileStorage.php');
+$source = (string) file_get_contents($root.'/app/Services/FileStorage.php');
 preg_match('/insertGetId\(\[(.*?)\]\)/s', $source, $match);
 $keys = [];
 
@@ -227,8 +228,8 @@ if (isset($match[1])) {
 $fileColumns = array_map(
     static fn (object $column): string => (string) $column->column_name,
     DB::select(
-        "SELECT column_name FROM information_schema.columns"
-        . " WHERE table_schema = 'public' AND table_name = 'files'",
+        'SELECT column_name FROM information_schema.columns'
+        ." WHERE table_schema = 'public' AND table_name = 'files'",
     ),
 );
 $missing = array_values(array_diff($keys, $fileColumns));
@@ -236,7 +237,7 @@ $missing = array_values(array_diff($keys, $fileColumns));
 $check(
     'filestorage.storeUpload-schema',
     $keys !== [] && $missing === [],
-    $keys === [] ? 'insertGetId block not found' : 'missing columns: ' . implode(', ', $missing),
+    $keys === [] ? 'insertGetId block not found' : 'missing columns: '.implode(', ', $missing),
 );
 $check('filestorage.storeUpload-cast', str_contains($source, 'return (array) $row;'));
 $check('filestorage.storeUpload-fetch', str_contains($source, "DB::table('files')->where('id', \$id)->first()"));
@@ -307,7 +308,7 @@ $guarded(static function () use ($check, &$createdId, &$createdPublicId, $probeA
     $createdId = (int) ($target['id'] ?? 0);
     $createdPublicId = (string) ($target['public_id'] ?? '');
 
-    $check('userservice.create', $createdId > 0 && $createdPublicId !== '', 'id=' . $createdId);
+    $check('userservice.create', $createdId > 0 && $createdPublicId !== '', 'id='.$createdId);
     $check('userservice.create-row', $createdId > 0 && User::find($createdId) !== null);
     $check(
         'userservice.create-audit',
@@ -337,7 +338,7 @@ $guarded(static function () use ($check, $probeActor, $probeAdmin, $probeStudent
     $check(
         'userservice.archive-status',
         $row !== null && $row['status'] === 'Archived' && ($row['archived_status'] ?? null) === $ryanStatusBefore,
-        $row === null ? 'missing' : 'status=' . $row['status'],
+        $row === null ? 'missing' : 'status='.$row['status'],
     );
 
     if ($row !== null) {
@@ -364,7 +365,7 @@ $guarded(static function () use ($check, $probeActor, $probeAdmin, $probeStudent
     $check(
         'userservice.restore',
         $restored !== null && $restored['status'] === $ryanStatusBefore && ($restored['archived_status'] ?? null) === null,
-        $restored === null ? 'missing' : 'status=' . $restored['status'],
+        $restored === null ? 'missing' : 'status='.$restored['status'],
     );
 
     $notArchived = false;
@@ -447,7 +448,7 @@ $probeFixtureModuleId = 0;
 
 if ($probeModuleId === 0) {
     $probeFixtureModuleId = (int) DB::table('orientation_modules')->insertGetId([
-        'public_id' => 'PROBE-MOD-' . strtoupper(bin2hex(random_bytes(3))),
+        'public_id' => 'PROBE-MOD-'.strtoupper(bin2hex(random_bytes(3))),
         'title' => 'Probe Module (service-write-probe)',
         'status' => 'Draft',
         'created_at' => date('Y-m-d H:i:s'),
@@ -470,7 +471,7 @@ $preexistingQuiz = $probeModuleId > 0 ? OrientationQuizService::findForModule($p
 $check(
     'quiz.precondition-empty',
     $preexistingQuiz === null,
-    $preexistingQuiz === null ? '' : 'unexpected quiz for module ' . $probeModuleCode . ': ' . ($preexistingQuiz['title'] ?? '?'),
+    $preexistingQuiz === null ? '' : 'unexpected quiz for module '.$probeModuleCode.': '.($preexistingQuiz['title'] ?? '?'),
 );
 
 if ($preexistingQuiz === null && $probeModuleId > 0) {
@@ -488,7 +489,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
             'time_limit_minutes' => 10,
             'status' => 'Draft',
         ], $probeCoordinatorId);
-        $check('quiz.saveSettings-insert', is_int($quizId) && $quizId > 0, 'id=' . var_export($quizId, true));
+        $check('quiz.saveSettings-insert', is_int($quizId) && $quizId > 0, 'id='.var_export($quizId, true));
 
         $quiz = OrientationQuizService::findForModule($moduleId);
         $check(
@@ -513,7 +514,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
             'time_limit_minutes' => 15,
             'status' => 'Published',
         ], 1);
-        $check('quiz.saveSettings-update', $updateId === $quizId, 'got ' . var_export($updateId, true));
+        $check('quiz.saveSettings-update', $updateId === $quizId, 'got '.var_export($updateId, true));
 
         $quiz = OrientationQuizService::findForModule($moduleId);
         $check(
@@ -549,7 +550,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
                 && count($questions[1]['options']) === 3
                 && $questions[1]['options'][2]['label'] === 'Three'
                 && (int) $questions[1]['options'][2]['is_correct'] === 1,
-            'count=' . count($questions),
+            'count='.count($questions),
         );
 
         $single = OrientationQuizService::question($q1Id, $quizId);
@@ -567,7 +568,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
             'options' => ['A', 'B', 'C'],
             'correct' => 1,
         ], $q1Id);
-        $check('quiz.saveQuestion-update', $revised === $q1Id, 'got ' . var_export($revised, true));
+        $check('quiz.saveQuestion-update', $revised === $q1Id, 'got '.var_export($revised, true));
 
         $questions = OrientationQuizService::questions($quizId);
         $check(
@@ -581,7 +582,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
         // Attempts: start -> read -> submit -> read -> second attempt -> expire.
         $attempt1 = OrientationQuizService::startAttempt(['id' => $quizId, 'time_limit_minutes' => 15], $probeStudentId);
         $attemptIds[] = $attempt1;
-        $check('quiz.startAttempt', is_int($attempt1) && $attempt1 > 0, 'id=' . var_export($attempt1, true));
+        $check('quiz.startAttempt', is_int($attempt1) && $attempt1 > 0, 'id='.var_export($attempt1, true));
 
         $active = OrientationQuizService::activeAttempt($quizId, $probeStudentId);
         $check(
@@ -631,7 +632,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
                 && ($answerRows[0]['question_code'] ?? null) !== null
                 && (int) $answerRows[0]['is_correct'] === 1
                 && (int) $answerRows[1]['is_correct'] === 0,
-            'count=' . count($answerRows),
+            'count='.count($answerRows),
         );
 
         $attempt2 = OrientationQuizService::startAttempt(['id' => $quizId, 'time_limit_minutes' => 15], $probeStudentId);
@@ -651,7 +652,7 @@ if ($preexistingQuiz === null && $probeModuleId > 0) {
         $check(
             'quiz.deleteQuestion',
             count($afterDelete) === 1 && (int) $afterDelete[0]['id'] === $q2Id,
-            'count=' . count($afterDelete),
+            'count='.count($afterDelete),
         );
         OrientationQuizService::deleteQuestion($q1Id, 999999);
         $check(

@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 abstract class Controller
 {
     /**
-     * @param array<string, string|list<string>> $rules
+     * @param  array<string, string|list<string>>  $rules
      * @return array<string, mixed>
      */
     protected function validate(Request $request, array $rules): array
@@ -50,7 +50,7 @@ abstract class Controller
             $file = $file[0] ?? null;
         }
 
-        if (!$file instanceof UploadedFile) {
+        if (! $file instanceof UploadedFile) {
             return null;
         }
 

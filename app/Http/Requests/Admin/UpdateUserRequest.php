@@ -8,9 +8,7 @@ use App\Http\Requests\FormRequest;
 
 final class UpdateUserRequest extends FormRequest
 {
-    public function __construct(private readonly int $ignoreId)
-    {
-    }
+    public function __construct(private readonly int $ignoreId) {}
 
     /** @return array<string, string> */
     public function rules(): array
@@ -19,8 +17,8 @@ final class UpdateUserRequest extends FormRequest
             'first_name' => 'required|string|max:80',
             'middle_name' => 'nullable|string|max:100',
             'last_name' => 'required|string|max:80',
-            'email' => 'required|email|max:190|unique:users,email,' . $this->ignoreId,
-            'username' => 'nullable|string|max:100|unique:users,username,' . $this->ignoreId,
+            'email' => 'required|email|max:190|unique:users,email,'.$this->ignoreId,
+            'username' => 'nullable|string|max:100|unique:users,username,'.$this->ignoreId,
             'role' => 'required|in:Coordinator,Administrator,Student',
             'student_id' => 'nullable|string|max:30',
             'age' => 'nullable|integer|min:10|max:100',

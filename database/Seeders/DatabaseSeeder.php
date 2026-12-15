@@ -10,9 +10,9 @@ final class DatabaseSeeder
 {
     public function run(bool $fresh = false, bool $minimal = false): void
     {
-        $path = BASE_PATH . '/database/data/seed.json';
+        $path = BASE_PATH.'/database/data/seed.json';
 
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             throw new \RuntimeException('Seed data not found at database/data/seed.json');
         }
 
@@ -34,12 +34,12 @@ final class DatabaseSeeder
             foreach ($requiredAccounts as $email => [$role, $passwordVariable]) {
                 $user = $usersByEmail[$email] ?? null;
                 if ($user === null || ($user['role'] ?? '') !== $role) {
-                    throw new \RuntimeException('Minimal seed account is missing or has an unexpected role: ' . $email);
+                    throw new \RuntimeException('Minimal seed account is missing or has an unexpected role: '.$email);
                 }
 
                 $password = (string) env($passwordVariable, '');
                 if (\strlen($password) < 12) {
-                    throw new \RuntimeException($passwordVariable . ' must be set to a password of at least 12 characters.');
+                    throw new \RuntimeException($passwordVariable.' must be set to a password of at least 12 characters.');
                 }
 
                 $user['attendedEvents'] = [];
@@ -137,7 +137,7 @@ final class DatabaseSeeder
             }
 
             if ($minimal) {
-                echo 'Seeded ' . count($data['users'] ?? []) . " accounts only; demo content and activity records were skipped.\n";
+                echo 'Seeded '.count($data['users'] ?? [])." accounts only; demo content and activity records were skipped.\n";
 
                 return;
             }
@@ -174,7 +174,7 @@ final class DatabaseSeeder
 
                 if ($row['role'] === 'Coordinator' && $coordinatorId === null) {
                     $coordinatorId = (int) $row['id'];
-                    $coordinatorName = trim($row['first_name'] . ' ' . $row['last_name']);
+                    $coordinatorName = trim($row['first_name'].' '.$row['last_name']);
                 }
             }
 
@@ -253,7 +253,7 @@ final class DatabaseSeeder
                     'duration_minutes' => (int) ($module['duration'] ?? 0),
                     'verification_method' => 'Quiz Assessment',
                     'passing_rate' => 80,
-                    'mandatory' => !empty($module['mandatory']) ? 1 : 0,
+                    'mandatory' => ! empty($module['mandatory']) ? 1 : 0,
                     'learners' => (int) ($module['learners'] ?? 0),
                     'completions' => (int) ($module['completions'] ?? 0),
                     'completion_rate' => (float) ($module['completionRate'] ?? 0),
@@ -281,7 +281,7 @@ final class DatabaseSeeder
 
             foreach ($studentRows as $studentIndex => $student) {
                 foreach ($moduleRows as $moduleIndex => $module) {
-                    $bucket = (crc32((string) $student['email'] . (string) $module['public_id']) % 5);
+                    $bucket = (crc32((string) $student['email'].(string) $module['public_id']) % 5);
                     $status = $bucket <= 2 ? 'Completed' : ($bucket === 3 ? 'In Progress' : 'Not Started');
                     $progress = $status === 'Completed' ? 100 : ($status === 'In Progress' ? 55 : 0);
 
@@ -498,20 +498,20 @@ final class DatabaseSeeder
                 ]);
             }
 
-            echo 'Seeded ' . count($data['users'] ?? []) . " users, " . count($data['announcements'] ?? []) . " announcements, "
-                . count($data['regulations'] ?? []) . " regulations, " . count($data['modules'] ?? []) . " orientation modules, "
-                . count($data['events'] ?? []) . " events, " . count($data['lostFound'] ?? []) . " lost & found items, "
-                . count($data['documentRequests'] ?? []) . " document requests, " . count($data['tickets'] ?? []) . " support tickets, "
-                . count($data['broadcasts'] ?? []) . " broadcasts, " . count($data['reports'] ?? []) . " reports and "
-                . count($data['auditLog'] ?? []) . " audit entries.\n";
-            echo 'Demo password: ' . ($data['meta']['demoPassword'] ?? 'Beacon@2026') . "\n";
+            echo 'Seeded '.count($data['users'] ?? []).' users, '.count($data['announcements'] ?? []).' announcements, '
+                .count($data['regulations'] ?? []).' regulations, '.count($data['modules'] ?? []).' orientation modules, '
+                .count($data['events'] ?? []).' events, '.count($data['lostFound'] ?? []).' lost & found items, '
+                .count($data['documentRequests'] ?? []).' document requests, '.count($data['tickets'] ?? []).' support tickets, '
+                .count($data['broadcasts'] ?? []).' broadcasts, '.count($data['reports'] ?? []).' reports and '
+                .count($data['auditLog'] ?? [])." audit entries.\n";
+            echo 'Demo password: '.($data['meta']['demoPassword'] ?? 'Beacon@2026')."\n";
         });
     }
 
     private static function publicId(string $table, string $prefix): string
     {
         do {
-            $candidate = $prefix . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $candidate = $prefix.'-'.strtoupper(bin2hex(random_bytes(3)));
         } while (DB::table($table)->where('public_id', $candidate)->count() > 0);
 
         return $candidate;

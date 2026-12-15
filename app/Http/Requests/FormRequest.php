@@ -24,8 +24,8 @@ abstract class FormRequest
      */
     public function validate(Request $request): array
     {
-        if (!$this->authorize()) {
-            throw new ForbiddenHttpException();
+        if (! $this->authorize()) {
+            throw new ForbiddenHttpException;
         }
 
         // input() (not all()) so uploaded files never reach the validator

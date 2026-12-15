@@ -17,7 +17,7 @@ class EnsureRole
     {
         $user = auth_user();
 
-        if (!$user || !in_array($user['role'], $roles, true)) {
+        if (! $user || ! in_array($user['role'], $roles, true)) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Forbidden.'], 403);
             }

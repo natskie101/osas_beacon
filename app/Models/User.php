@@ -72,7 +72,7 @@ final class User
         $username = self::uniqueUsername($username);
 
         $id = (int) DB::table('users')->insertGetId([
-            'public_id' => 'TMP-' . Str::random(6),
+            'public_id' => 'TMP-'.Str::random(6),
             'first_name' => $data['first_name'],
             'middle_name' => $data['middle_name'] ?? null,
             'last_name' => $data['last_name'],
@@ -100,11 +100,11 @@ final class User
         // can already be taken — walk upward until a free one is found. The
         // unique constraint backstops the (negligible) race window.
         $numeric = 1000 + $id;
-        $publicId = 'USR-' . str_pad((string) $numeric, 4, '0', STR_PAD_LEFT);
+        $publicId = 'USR-'.str_pad((string) $numeric, 4, '0', STR_PAD_LEFT);
 
         while (DB::table('users')->where('public_id', $publicId)->exists()) {
             $numeric++;
-            $publicId = 'USR-' . str_pad((string) $numeric, 4, '0', STR_PAD_LEFT);
+            $publicId = 'USR-'.str_pad((string) $numeric, 4, '0', STR_PAD_LEFT);
         }
 
         self::update($id, ['public_id' => $publicId], false);
@@ -206,7 +206,7 @@ final class User
     }
 
     /**
-     * @param array{search?: string, role?: string, status?: string, group?: string, sort?: string, direction?: string} $filters
+     * @param  array{search?: string, role?: string, status?: string, group?: string, sort?: string, direction?: string}  $filters
      * @return array{data: list<array<string, mixed>>, total: int, page: int, per_page: int, last_page: int, from: int, to: int}
      */
     public static function paginate(array $filters, int $page = 1, int $perPage = 12): array
@@ -215,7 +215,7 @@ final class User
 
         $applyFilters = static function ($query) use ($filters, $search): void {
             if ($search !== '') {
-                $like = '%' . Str::escapeLike($search) . '%';
+                $like = '%'.Str::escapeLike($search).'%';
 
                 $query->where(static function ($group) use ($like): void {
                     $group->where('first_name', 'like', $like)
@@ -246,7 +246,7 @@ final class User
                 $query->where('role', '<>', 'Student');
             }
 
-            if (!empty($filters['exclude_pending'])) {
+            if (! empty($filters['exclude_pending'])) {
                 $query->whereNotIn('status', ['Pending', 'Archived']);
             }
         };
@@ -262,11 +262,11 @@ final class User
         $direction = strtolower((string) ($filters['direction'] ?? 'asc')) === 'desc' ? 'DESC' : 'ASC';
 
         $orderBy = match ($sort) {
-            'created' => 'created_at ' . $direction,
-            'last_login' => 'last_login_at ' . $direction,
-            'status' => 'status ' . $direction . ', last_name ASC',
-            'role' => 'role ' . $direction . ', last_name ASC',
-            default => 'last_name ' . $direction . ', first_name ' . $direction,
+            'created' => 'created_at '.$direction,
+            'last_login' => 'last_login_at '.$direction,
+            'status' => 'status '.$direction.', last_name ASC',
+            'role' => 'role '.$direction.', last_name ASC',
+            default => 'last_name '.$direction.', first_name '.$direction,
         };
 
         $rows = $query
@@ -302,7 +302,7 @@ final class User
             ->when($ignoreId !== null, static fn ($query) => $query->where('id', '<>', $ignoreId))
             ->exists()
         ) {
-            $candidate = $base . $suffix;
+            $candidate = $base.$suffix;
             $suffix++;
         }
 
@@ -312,6 +312,6 @@ final class User
     /** @param array<string, mixed> $user */
     public static function fullName(array $user): string
     {
-        return trim((string) ($user['first_name'] ?? '') . ' ' . (string) ($user['last_name'] ?? ''));
+        return trim((string) ($user['first_name'] ?? '').' '.(string) ($user['last_name'] ?? ''));
     }
 }

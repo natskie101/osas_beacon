@@ -14,8 +14,7 @@ final class Response implements Responsable
         private string $content = '',
         private int $status = 200,
         private array $headers = [],
-    ) {
-    }
+    ) {}
 
     /** @param array<string, string> $headers */
     public static function html(string $content, int $status = 200, array $headers = []): self
@@ -48,7 +47,7 @@ final class Response implements Responsable
 
         return new self($content, 200, [
             'Content-Type' => $mime,
-            'Content-Disposition' => 'attachment; filename="' . $safeName . '"',
+            'Content-Disposition' => 'attachment; filename="'.$safeName.'"',
             'Content-Length' => (string) strlen($content),
             'Cache-Control' => 'no-store',
         ]);
@@ -87,7 +86,7 @@ final class Response implements Responsable
         http_response_code($this->status);
 
         foreach ($this->headers as $name => $value) {
-            header($name . ': ' . $value, true);
+            header($name.': '.$value, true);
         }
 
         echo $this->content;

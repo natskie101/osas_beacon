@@ -72,7 +72,7 @@ final class AnnouncementController extends Controller
         $attachments = Announcement::decodeList($announcement['attachments'] ?? null);
 
         foreach ($attachments as $index => $attachment) {
-            if (!empty($attachment['file_id'])) {
+            if (! empty($attachment['file_id'])) {
                 $attachments[$index]['file'] = File::find((int) $attachment['file_id']);
             }
         }
@@ -80,7 +80,7 @@ final class AnnouncementController extends Controller
         return view('student/announcements/show', [
             'title' => $announcement['title'],
             'pageTitle' => $announcement['title'],
-            'pageSubtitle' => $announcement['category'] . ' · ' . fmt_date($announcement['published_at']),
+            'pageSubtitle' => $announcement['category'].' · '.fmt_date($announcement['published_at']),
             'pageKey' => 'announcements',
             'user' => $actor,
             'role' => $actor['role'],

@@ -18,19 +18,19 @@ return new class extends Migration
         // cannot carry a replacement CHECK, so the constraint is swapped with
         // explicit DDL instead of ->change().
         $statusChecks = DB::select(
-            "SELECT conname FROM pg_constraint"
-            . " WHERE conrelid = 'users'::regclass"
-            . " AND contype = 'c'"
-            . " AND pg_get_expr(conbin, conrelid) LIKE '%Inactive%'",
+            'SELECT conname FROM pg_constraint'
+            ." WHERE conrelid = 'users'::regclass"
+            ." AND contype = 'c'"
+            ." AND pg_get_expr(conbin, conrelid) LIKE '%Inactive%'",
         );
 
         foreach ($statusChecks as $constraint) {
-            DB::statement('ALTER TABLE users DROP CONSTRAINT "' . $constraint->conname . '"');
+            DB::statement('ALTER TABLE users DROP CONSTRAINT "'.$constraint->conname.'"');
         }
 
         DB::statement(
-            "ALTER TABLE users ADD CONSTRAINT users_status_check"
-            . " CHECK (status IN ('Active', 'Pending', 'Inactive', 'Archived'))",
+            'ALTER TABLE users ADD CONSTRAINT users_status_check'
+            ." CHECK (status IN ('Active', 'Pending', 'Inactive', 'Archived'))",
         );
 
         // Remember the pre-archived status shown while an account is archived.
@@ -46,19 +46,19 @@ return new class extends Migration
         });
 
         $statusChecks = DB::select(
-            "SELECT conname FROM pg_constraint"
-            . " WHERE conrelid = 'users'::regclass"
-            . " AND contype = 'c'"
-            . " AND pg_get_expr(conbin, conrelid) LIKE '%Inactive%'",
+            'SELECT conname FROM pg_constraint'
+            ." WHERE conrelid = 'users'::regclass"
+            ." AND contype = 'c'"
+            ." AND pg_get_expr(conbin, conrelid) LIKE '%Inactive%'",
         );
 
         foreach ($statusChecks as $constraint) {
-            DB::statement('ALTER TABLE users DROP CONSTRAINT "' . $constraint->conname . '"');
+            DB::statement('ALTER TABLE users DROP CONSTRAINT "'.$constraint->conname.'"');
         }
 
         DB::statement(
-            "ALTER TABLE users ADD CONSTRAINT users_status_check"
-            . " CHECK (status IN ('Active', 'Pending', 'Inactive'))",
+            'ALTER TABLE users ADD CONSTRAINT users_status_check'
+            ." CHECK (status IN ('Active', 'Pending', 'Inactive'))",
         );
     }
 };

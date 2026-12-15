@@ -23,13 +23,13 @@ final class OrientationQuizController extends Controller
         $latest = OrientationQuizService::latestAttempt((int) $quiz['id'], $userId);
 
         if ($latest !== null && $latest['status'] === 'Submitted' && (int) $latest['passed'] === 1) {
-            return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz/result'));
+            return redirect(url('/student/orientation/'.$module['public_id'].'/quiz/result'));
         }
 
         $active = OrientationQuizService::activeAttempt((int) $quiz['id'], $userId);
 
         if ($active !== null && strtotime((string) $active['expires_at']) > time()) {
-            return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz'));
+            return redirect(url('/student/orientation/'.$module['public_id'].'/quiz'));
         }
 
         if ($active !== null) {
@@ -38,15 +38,15 @@ final class OrientationQuizController extends Controller
 
         // The button is hidden until the video is finished, but a hand-crafted
         // POST must not be able to skip that.
-        if (OrientationController::videoRequired($module) && !OrientationProgress::videoWatched($userId, (int) $module['id'])) {
+        if (OrientationController::videoRequired($module) && ! OrientationProgress::videoWatched($userId, (int) $module['id'])) {
             session()->flash('error', 'Watch the video all the way to the end before starting the assessment.');
 
-            return redirect(url('/student/orientation/' . $module['public_id']));
+            return redirect(url('/student/orientation/'.$module['public_id']));
         }
 
         OrientationQuizService::startAttempt($quiz, $userId);
 
-        return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz'));
+        return redirect(url('/student/orientation/'.$module['public_id'].'/quiz'));
     }
 
     public function show(Request $request, string $modulePublicId)
@@ -56,13 +56,13 @@ final class OrientationQuizController extends Controller
         $attempt = OrientationQuizService::activeAttempt((int) $quiz['id'], (int) $actor['id']);
 
         if ($attempt === null) {
-            return redirect(url('/student/orientation/' . $module['public_id']));
+            return redirect(url('/student/orientation/'.$module['public_id']));
         }
 
         if (strtotime((string) $attempt['expires_at']) <= time()) {
             OrientationQuizService::markExpired((int) $attempt['id']);
 
-            return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz/result'));
+            return redirect(url('/student/orientation/'.$module['public_id'].'/quiz/result'));
         }
 
         $questions = OrientationQuizService::questions((int) $quiz['id']);
@@ -77,7 +77,7 @@ final class OrientationQuizController extends Controller
         return view('student/orientation/quiz', [
             'title' => $quiz['title'],
             'pageTitle' => $quiz['title'],
-            'pageSubtitle' => number_format(count($questions)) . ' questions · ' . number_format((int) $quiz['time_limit_minutes']) . ' minutes',
+            'pageSubtitle' => number_format(count($questions)).' questions · '.number_format((int) $quiz['time_limit_minutes']).' minutes',
             'pageKey' => 'orientation',
             'user' => $actor,
             'role' => $actor['role'],
@@ -95,14 +95,14 @@ final class OrientationQuizController extends Controller
         $attempt = OrientationQuizService::activeAttempt((int) $quiz['id'], (int) $actor['id']);
 
         if ($attempt === null) {
-            return redirect(url('/student/orientation/' . $module['public_id']));
+            return redirect(url('/student/orientation/'.$module['public_id']));
         }
 
         if (strtotime((string) $attempt['expires_at']) <= time()) {
             OrientationQuizService::markExpired((int) $attempt['id']);
             session()->flash('error', 'Time expired. You can retake the assessment.');
 
-            return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz/result'));
+            return redirect(url('/student/orientation/'.$module['public_id'].'/quiz/result'));
         }
 
         $answers = $request->input('answers', []);
@@ -116,7 +116,7 @@ final class OrientationQuizController extends Controller
                 NotificationService::send(
                     (int) $actor['id'],
                     'Orientation Module Completed',
-                    $module['title'] . ' has been completed with a quiz score of ' . number_format($result['percent'], 1) . '%.',
+                    $module['title'].' has been completed with a quiz score of '.number_format($result['percent'], 1).'%.',
                     'success',
                     'orientation',
                     (string) $module['public_id'],
@@ -124,17 +124,17 @@ final class OrientationQuizController extends Controller
                 AuditLogger::log(
                     'orientation.quiz_passed',
                     'Orientation Quiz Passed',
-                    $module['title'] . ' quiz was passed with ' . number_format($result['percent'], 1) . '%.',
+                    $module['title'].' quiz was passed with '.number_format($result['percent'], 1).'%.',
                     ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'green', 'icon' => 'checkCircle', 'target_user_id' => (int) $actor['id']],
                 );
             }
         }
 
         session()->flash($result['passed'] ? 'status' : 'error', $result['passed']
-            ? 'You passed the assessment with ' . number_format($result['percent'], 1) . '%.'
+            ? 'You passed the assessment with '.number_format($result['percent'], 1).'%.'
             : 'You did not meet the passing score. You can retake the assessment.');
 
-        return redirect(url('/student/orientation/' . $module['public_id'] . '/quiz/result'));
+        return redirect(url('/student/orientation/'.$module['public_id'].'/quiz/result'));
     }
 
     public function result(Request $request, string $modulePublicId)
@@ -144,7 +144,7 @@ final class OrientationQuizController extends Controller
         $attempt = OrientationQuizService::latestAttempt((int) $quiz['id'], (int) $actor['id']);
 
         if ($attempt === null) {
-            return redirect(url('/student/orientation/' . $module['public_id']));
+            return redirect(url('/student/orientation/'.$module['public_id']));
         }
 
         $questions = OrientationQuizService::questions((int) $quiz['id']);
@@ -155,7 +155,7 @@ final class OrientationQuizController extends Controller
         }
 
         return view('student/orientation/quiz-result', [
-            'title' => $quiz['title'] . ' Result',
+            'title' => $quiz['title'].' Result',
             'pageTitle' => 'Assessment Result',
             'pageSubtitle' => $module['title'],
             'pageKey' => 'orientation',

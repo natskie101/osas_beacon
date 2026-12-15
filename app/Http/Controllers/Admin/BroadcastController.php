@@ -53,7 +53,7 @@ final class BroadcastController extends Controller
         $actor = auth_user();
         $data = $this->validated($request);
         $data['created_by'] = (int) $actor['id'];
-        $data['scheduled_at'] = !empty($data['scheduled_at']) ? db_datetime((string) $data['scheduled_at']) : null;
+        $data['scheduled_at'] = ! empty($data['scheduled_at']) ? db_datetime((string) $data['scheduled_at']) : null;
         $data['sent_at'] = null;
         $data['reach'] = 0;
         $data['delivered'] = 0;
@@ -61,10 +61,10 @@ final class BroadcastController extends Controller
         $id = Broadcast::create($data);
         $broadcast = Broadcast::find($id);
 
-        AuditLogger::log('broadcast.created', 'Broadcast Created', $broadcast['subject'] . ' (' . $broadcast['public_id'] . ') was created.', ['entity_type' => 'broadcast', 'entity_id' => (string) $broadcast['public_id'], 'tone' => 'blue', 'icon' => 'broadcast']);
+        AuditLogger::log('broadcast.created', 'Broadcast Created', $broadcast['subject'].' ('.$broadcast['public_id'].') was created.', ['entity_type' => 'broadcast', 'entity_id' => (string) $broadcast['public_id'], 'tone' => 'blue', 'icon' => 'broadcast']);
         session()->flash('status', 'Broadcast saved.');
 
-        return redirect(url('/admin/broadcasts/' . $broadcast['public_id']));
+        return redirect(url('/admin/broadcasts/'.$broadcast['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -75,7 +75,7 @@ final class BroadcastController extends Controller
         return view('admin/broadcasts/show', [
             'title' => $broadcast['subject'],
             'pageTitle' => $broadcast['subject'],
-            'pageSubtitle' => $broadcast['public_id'] . ' · ' . $broadcast['status'] . ' · ' . $broadcast['channel'],
+            'pageSubtitle' => $broadcast['public_id'].' · '.$broadcast['status'].' · '.$broadcast['channel'],
             'pageKey' => 'broadcasts',
             'user' => $actor,
             'role' => $actor['role'],
@@ -93,14 +93,14 @@ final class BroadcastController extends Controller
     {
         $broadcast = $this->find($publicId);
         $data = $this->validated($request);
-        $data['scheduled_at'] = !empty($data['scheduled_at']) ? db_datetime((string) $data['scheduled_at']) : null;
+        $data['scheduled_at'] = ! empty($data['scheduled_at']) ? db_datetime((string) $data['scheduled_at']) : null;
         Broadcast::update((int) $broadcast['id'], $data);
         $updated = Broadcast::find((int) $broadcast['id']) ?? $broadcast;
 
-        AuditLogger::log('broadcast.updated', 'Broadcast Updated', $updated['subject'] . ' (' . $updated['public_id'] . ') was updated.', ['entity_type' => 'broadcast', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
+        AuditLogger::log('broadcast.updated', 'Broadcast Updated', $updated['subject'].' ('.$updated['public_id'].') was updated.', ['entity_type' => 'broadcast', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
         session()->flash('status', 'Broadcast saved.');
 
-        return redirect(url('/admin/broadcasts/' . $updated['public_id']));
+        return redirect(url('/admin/broadcasts/'.$updated['public_id']));
     }
 
     public function send(Request $request, string $publicId)
@@ -111,7 +111,7 @@ final class BroadcastController extends Controller
         if ($broadcast['status'] === 'Sent') {
             session()->flash('error', 'This broadcast has already been sent.');
 
-            return redirect(url('/admin/broadcasts/' . $broadcast['public_id']));
+            return redirect(url('/admin/broadcasts/'.$broadcast['public_id']));
         }
 
         $delivery = BroadcastService::send($broadcast);
@@ -122,10 +122,10 @@ final class BroadcastController extends Controller
             'delivered' => $delivery['delivered'],
         ]);
 
-        AuditLogger::log('broadcast.sent', 'Broadcast Sent', $broadcast['subject'] . ' was delivered to ' . $delivery['delivered'] . ' recipients.', ['entity_type' => 'broadcast', 'entity_id' => (string) $broadcast['public_id'], 'tone' => 'green', 'icon' => 'send']);
-        session()->flash('status', 'Broadcast sent to ' . $delivery['delivered'] . ' recipients.');
+        AuditLogger::log('broadcast.sent', 'Broadcast Sent', $broadcast['subject'].' was delivered to '.$delivery['delivered'].' recipients.', ['entity_type' => 'broadcast', 'entity_id' => (string) $broadcast['public_id'], 'tone' => 'green', 'icon' => 'send']);
+        session()->flash('status', 'Broadcast sent to '.$delivery['delivered'].' recipients.');
 
-        return redirect(url('/admin/broadcasts/' . $broadcast['public_id']));
+        return redirect(url('/admin/broadcasts/'.$broadcast['public_id']));
     }
 
     /** @param array<string, mixed> $actor @param array<string, mixed>|null $broadcast */
@@ -149,7 +149,7 @@ final class BroadcastController extends Controller
         return view('admin/broadcasts/form', [
             'title' => $isEdit ? 'Edit Broadcast' : 'Compose Broadcast',
             'pageTitle' => $isEdit ? 'Edit Broadcast' : 'Compose Broadcast',
-            'pageSubtitle' => $isEdit ? 'Update the audience and delivery settings for ' . $broadcast['public_id'] . '.' : 'Send a portal notification, email, or both to a student audience.',
+            'pageSubtitle' => $isEdit ? 'Update the audience and delivery settings for '.$broadcast['public_id'].'.' : 'Send a portal notification, email, or both to a student audience.',
             'pageKey' => 'broadcasts',
             'user' => $actor,
             'role' => $actor['role'],

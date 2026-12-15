@@ -33,7 +33,7 @@ final class Mailer
             $path = (string) config('mail.log_path');
             $directory = dirname($path);
 
-            if (!is_dir($directory)) {
+            if (! is_dir($directory)) {
                 mkdir($directory, 0775, true);
             }
 
@@ -52,7 +52,7 @@ final class Mailer
 
             return true;
         } catch (\Throwable $e) {
-            Log::error('Mail delivery failed: ' . $e->getMessage(), [
+            Log::error('Mail delivery failed: '.$e->getMessage(), [
                 'to' => $to,
                 'subject' => $subject,
                 'exception' => $e,
@@ -88,7 +88,7 @@ final class Mailer
                 return true;
             }
 
-            Log::error('Brevo API mail delivery failed: ' . $response->body(), [
+            Log::error('Brevo API mail delivery failed: '.$response->body(), [
                 'status' => $response->status(),
                 'to' => $to,
                 'subject' => $subject,
@@ -96,7 +96,7 @@ final class Mailer
 
             return false;
         } catch (\Throwable $e) {
-            Log::error('Brevo API request failed: ' . $e->getMessage(), [
+            Log::error('Brevo API request failed: '.$e->getMessage(), [
                 'to' => $to,
                 'subject' => $subject,
                 'exception' => $e,

@@ -19,7 +19,7 @@ final class Str
             return $plain;
         }
 
-        return rtrim(mb_substr($plain, 0, $length)) . '…';
+        return rtrim(mb_substr($plain, 0, $length)).'…';
     }
 
     public static function slug(string $value): string

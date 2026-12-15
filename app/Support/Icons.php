@@ -62,23 +62,23 @@ final class Icons
     public static function render(string $name, int $size = 16, string $class = ''): string
     {
         $inner = self::PATHS[$name] ?? self::PATHS['dot'];
-        $classAttribute = $class !== '' ? ' class="' . e($class) . '"' : '';
+        $classAttribute = $class !== '' ? ' class="'.e($class).'"' : '';
 
-        return '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" fill="none" stroke="currentColor" '
-            . 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' . $classAttribute . '>'
-            . $inner . '</svg>';
+        return '<svg viewBox="0 0 24 24" width="'.$size.'" height="'.$size.'" fill="none" stroke="currentColor" '
+            .'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'.$classAttribute.'>'
+            .$inner.'</svg>';
     }
 
     public static function beacon(int $size = 40, float $strokeWidth = 2.2): string
     {
-        return '<svg viewBox="0 0 64 64" width="' . $size . '" height="' . $size . '" class="beacon-mark" '
-            . 'fill="none" stroke="currentColor" stroke-width="' . $strokeWidth . '" '
-            . 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-            . '<path d="M32 4v5"/><path d="M25.5 14h13"/><path d="M27 14l1-5h8l1 5"/>'
-            . '<path d="M27 14h10l4 26H23l4-26Z"/><path d="M21.5 40h21"/><path d="M18.5 46h27"/>'
-            . '<path d="M32 16v24"/><path d="M24 25h16M25 34h14"/>'
-            . '<path d="M20 12 12 6M44 12l8-6"/><path d="M19 20H9M45 20h10"/>'
-            . '<path d="M17 54c4-2.6 7.6-2.6 11 0s7.6 2.6 11 0" stroke-opacity=".7"/>'
-            . '</svg>';
+        return '<svg viewBox="0 0 64 64" width="'.$size.'" height="'.$size.'" class="beacon-mark" '
+            .'fill="none" stroke="currentColor" stroke-width="'.$strokeWidth.'" '
+            .'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            .'<path d="M32 4v5"/><path d="M25.5 14h13"/><path d="M27 14l1-5h8l1 5"/>'
+            .'<path d="M27 14h10l4 26H23l4-26Z"/><path d="M21.5 40h21"/><path d="M18.5 46h27"/>'
+            .'<path d="M32 16v24"/><path d="M24 25h16M25 34h14"/>'
+            .'<path d="M20 12 12 6M44 12l8-6"/><path d="M19 20H9M45 20h10"/>'
+            .'<path d="M17 54c4-2.6 7.6-2.6 11 0s7.6 2.6 11 0" stroke-opacity=".7"/>'
+            .'</svg>';
     }
 }

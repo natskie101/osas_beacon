@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class Announcement extends BaseModel
 {
     protected static string $table = 'announcements';
+
     protected static string $prefix = 'ANN';
+
     protected static array $fillable = [
         'title', 'category', 'audience', 'status', 'priority', 'summary', 'body', 'attachments',
         'author', 'views', 'published_at', 'scheduled_for', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'title', 'summary', 'body', 'author', 'category'];
 
     /** @return array{total:int,published:int,draft:int,scheduled:int,archived:int,views:int} */

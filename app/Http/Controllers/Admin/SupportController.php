@@ -54,7 +54,7 @@ final class SupportController extends Controller
         return view('admin/support/show', [
             'title' => $ticket['subject'],
             'pageTitle' => $ticket['subject'],
-            'pageSubtitle' => $ticket['public_id'] . ' · ' . $ticket['student_name'] . ' · ' . $ticket['status'],
+            'pageSubtitle' => $ticket['public_id'].' · '.$ticket['student_name'].' · '.$ticket['status'],
             'pageKey' => 'support',
             'user' => $actor,
             'role' => $actor['role'],
@@ -72,24 +72,24 @@ final class SupportController extends Controller
             'body' => 'required|string|max:4000',
             'status' => 'nullable|in:Open,In Progress,Resolved,Closed',
         ]);
-        $author = trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']);
+        $author = trim((string) $actor['first_name'].' '.(string) $actor['last_name']);
         SupportTicket::addMessage((int) $ticket['id'], $author, 'OSAS Support', $data['body']);
 
         $nextStatus = $data['status'] ?? null;
-        if (!empty($nextStatus)) {
+        if (! empty($nextStatus)) {
             SupportTicket::update((int) $ticket['id'], ['status' => $nextStatus]);
         } elseif (in_array($ticket['status'], ['Open', 'Resolved'], true)) {
             SupportTicket::update((int) $ticket['id'], ['status' => 'In Progress']);
         }
 
-        if (!empty($ticket['student_user_id'])) {
-            NotificationService::send((int) $ticket['student_user_id'], 'Support Ticket Reply', 'OSAS Support replied to your ticket "' . $ticket['subject'] . '".', 'info', 'support', (string) $ticket['public_id']);
+        if (! empty($ticket['student_user_id'])) {
+            NotificationService::send((int) $ticket['student_user_id'], 'Support Ticket Reply', 'OSAS Support replied to your ticket "'.$ticket['subject'].'".', 'info', 'support', (string) $ticket['public_id']);
         }
 
-        AuditLogger::log('support.replied', 'Support Ticket Reply', $author . ' replied to ' . $ticket['public_id'] . '.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => $ticket['student_user_id'] ?? null]);
+        AuditLogger::log('support.replied', 'Support Ticket Reply', $author.' replied to '.$ticket['public_id'].'.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => $ticket['student_user_id'] ?? null]);
         session()->flash('status', 'Reply sent to the student.');
 
-        return redirect(url('/admin/support/' . $ticket['public_id']));
+        return redirect(url('/admin/support/'.$ticket['public_id']));
     }
 
     public function updateStatus(Request $request, string $publicId)
@@ -104,14 +104,14 @@ final class SupportController extends Controller
             'assigned_to' => trim((string) ($data['assigned_to'] ?? '')),
         ]);
 
-        if (!empty($ticket['student_user_id'])) {
-            NotificationService::send((int) $ticket['student_user_id'], 'Support Ticket Updated', 'Your ticket "' . $ticket['subject'] . '" is now marked as ' . $data['status'] . '.', $data['status'] === 'Resolved' ? 'success' : 'info', 'support', (string) $ticket['public_id']);
+        if (! empty($ticket['student_user_id'])) {
+            NotificationService::send((int) $ticket['student_user_id'], 'Support Ticket Updated', 'Your ticket "'.$ticket['subject'].'" is now marked as '.$data['status'].'.', $data['status'] === 'Resolved' ? 'success' : 'info', 'support', (string) $ticket['public_id']);
         }
 
-        AuditLogger::log('support.updated', 'Support Ticket Updated', $ticket['public_id'] . ' was moved to ' . $data['status'] . '.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => $ticket['student_user_id'] ?? null]);
+        AuditLogger::log('support.updated', 'Support Ticket Updated', $ticket['public_id'].' was moved to '.$data['status'].'.', ['entity_type' => 'support', 'entity_id' => (string) $ticket['public_id'], 'tone' => 'blue', 'icon' => 'headset', 'target_user_id' => $ticket['student_user_id'] ?? null]);
         session()->flash('status', 'Ticket status updated.');
 
-        return redirect(url('/admin/support/' . $ticket['public_id']));
+        return redirect(url('/admin/support/'.$ticket['public_id']));
     }
 
     /** @return list<string> */

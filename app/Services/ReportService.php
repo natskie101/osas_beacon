@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Support\Facades\DB;
 
 final class ReportService
@@ -40,11 +41,11 @@ final class ReportService
         $query = DB::table($table)->select($selects);
 
         if ($from !== null && $from !== '') {
-            $query->whereRaw('DATE(' . $dateColumn . ') >= ?', [$from]);
+            $query->whereRaw('DATE('.$dateColumn.') >= ?', [$from]);
         }
 
         if ($to !== null && $to !== '') {
-            $query->whereRaw('DATE(' . $dateColumn . ') <= ?', [$to]);
+            $query->whereRaw('DATE('.$dateColumn.') <= ?', [$to]);
         }
 
         $rows = $query->orderBy($dateColumn, 'desc')
@@ -53,7 +54,7 @@ final class ReportService
             ->all();
 
         return [
-            'title' => $definition['label'] . ' Report',
+            'title' => $definition['label'].' Report',
             'category' => $definition['category'],
             'columns' => $columns,
             'rows' => $rows,
@@ -62,7 +63,7 @@ final class ReportService
     }
 
     /**
-     * @return array{0:list<array{key:string,label:string}>,1:string,2:list<string|\Illuminate\Contracts\Database\Query\Expression>,3:string}
+     * @return array{0:list<array{key:string,label:string}>,1:string,2:list<string|Expression>,3:string}
      */
     private static function query(string $type): array
     {

@@ -114,7 +114,7 @@ final class OrientationQuizService
     /**
      * Create or replace a question with its options.
      *
-     * @param array{prompt:string,points:int,options:list<string>,correct:int} $data
+     * @param  array{prompt:string,points:int,options:list<string>,correct:int}  $data
      */
     public static function saveQuestion(int $quizId, array $data, ?int $questionId = null): int
     {
@@ -217,7 +217,7 @@ final class OrientationQuizService
             'passed' => 0,
             'status' => 'In Progress',
             'started_at' => $now,
-            'expires_at' => date('Y-m-d H:i:s', strtotime($now . ' +' . $minutes . ' minutes')),
+            'expires_at' => date('Y-m-d H:i:s', strtotime($now.' +'.$minutes.' minutes')),
             'submitted_at' => null,
             'created_at' => $now,
             'updated_at' => $now,
@@ -238,9 +238,9 @@ final class OrientationQuizService
     /**
      * Score an attempt and store the answers.
      *
-     * @param array<string, mixed> $quiz
-     * @param array<string, mixed> $attempt
-     * @param array<int, int|null> $answers question ID => option ID
+     * @param  array<string, mixed>  $quiz
+     * @param  array<string, mixed>  $attempt
+     * @param  array<int, int|null>  $answers  question ID => option ID
      * @return array{score:int,total:int,percent:float,passed:bool}
      */
     public static function submitAttempt(array $quiz, array $attempt, array $answers): array
@@ -335,7 +335,7 @@ final class OrientationQuizService
     private static function publicId(string $table, string $prefix): string
     {
         do {
-            $candidate = $prefix . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $candidate = $prefix.'-'.strtoupper(bin2hex(random_bytes(3)));
         } while (DB::table($table)->where('public_id', $candidate)->count() > 0);
 
         return $candidate;

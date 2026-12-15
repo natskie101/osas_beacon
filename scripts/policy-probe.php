@@ -16,18 +16,19 @@ declare(strict_types=1);
 
 use App\Policies\UserPolicy;
 use App\Support\Exceptions\ForbiddenHttpException;
+use Illuminate\Contracts\Console\Kernel;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 $failures = [];
 
 $check = static function (string $name, bool $ok, string $detail = '') use (&$failures): void {
-    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — ' . $detail, PHP_EOL;
+    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — '.$detail, PHP_EOL;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures[] = $name;
     }
 };
@@ -51,26 +52,26 @@ $check(
 $check('guest assignable roles = []', UserPolicy::assignableRoles(null) === []);
 
 // 2. The vulnerability itself: a Coordinator must not grant a staff role.
-$check('coordinator cannot assign Administrator', !UserPolicy::canAssignRole($coordinator, 'Administrator'));
-$check('coordinator cannot assign Coordinator', !UserPolicy::canAssignRole($coordinator, 'Coordinator'));
+$check('coordinator cannot assign Administrator', ! UserPolicy::canAssignRole($coordinator, 'Administrator'));
+$check('coordinator cannot assign Coordinator', ! UserPolicy::canAssignRole($coordinator, 'Coordinator'));
 $check('coordinator can assign Student', UserPolicy::canAssignRole($coordinator, 'Student'));
 $check('administrator can assign Administrator', UserPolicy::canAssignRole($administrator, 'Administrator'));
 $check('administrator can assign Coordinator', UserPolicy::canAssignRole($administrator, 'Coordinator'));
 
 // 3. Creation rules are unchanged.
-$check('coordinator cannot create Administrator', !UserPolicy::canCreateRole($coordinator, 'Administrator'));
-$check('coordinator cannot create Coordinator', !UserPolicy::canCreateRole($coordinator, 'Coordinator'));
+$check('coordinator cannot create Administrator', ! UserPolicy::canCreateRole($coordinator, 'Administrator'));
+$check('coordinator cannot create Coordinator', ! UserPolicy::canCreateRole($coordinator, 'Coordinator'));
 $check('coordinator can create Student', UserPolicy::canCreateRole($coordinator, 'Student'));
 $check('administrator can create Coordinator', UserPolicy::canCreateRole($administrator, 'Coordinator'));
-$check('administrator cannot create Administrator', !UserPolicy::canCreateRole($administrator, 'Administrator'));
+$check('administrator cannot create Administrator', ! UserPolicy::canCreateRole($administrator, 'Administrator'));
 
 // 4. change_role gating per target role.
 $check('coordinator can change role on Student', UserPolicy::allows('change_role', $coordinator, $student));
-$check('coordinator cannot change role on Coordinator', !UserPolicy::allows('change_role', $coordinator, $coordinator));
-$check('coordinator cannot change role on Administrator', !UserPolicy::allows('change_role', $coordinator, $administrator));
+$check('coordinator cannot change role on Coordinator', ! UserPolicy::allows('change_role', $coordinator, $coordinator));
+$check('coordinator cannot change role on Administrator', ! UserPolicy::allows('change_role', $coordinator, $administrator));
 $check('administrator can change role on Student', UserPolicy::allows('change_role', $administrator, $student));
 $check('administrator can change role on Coordinator', UserPolicy::allows('change_role', $administrator, $coordinator));
-$check('administrator cannot change role on Administrator', !UserPolicy::allows('change_role', $administrator, $administrator));
+$check('administrator cannot change role on Administrator', ! UserPolicy::allows('change_role', $administrator, $administrator));
 
 // 5. Non-role management stays intact: coordinators may still edit fellow
 //    coordinators' profile fields, while Administrator accounts stay
@@ -80,7 +81,7 @@ $check('coordinator can manage fellow Coordinator', UserPolicy::allows('manage',
 $check(
     'coordinator can only view Administrator',
     UserPolicy::allows('view', $coordinator, $administrator)
-        && !UserPolicy::allows('manage', $coordinator, $administrator),
+        && ! UserPolicy::allows('manage', $coordinator, $administrator),
 );
 
 // 6. authorize() must throw for privileged attempts.
@@ -117,9 +118,9 @@ $gate = static function (array $actor, array $target, string $newRole): bool {
 
 $check('gate: coordinator edits fellow coordinator (unchanged)', $gate($coordinator, $coordinator, 'Coordinator'));
 $check('gate: coordinator edits student (unchanged)', $gate($coordinator, $student, 'Student'));
-$check('gate: coordinator promotes student → Administrator blocked', !$gate($coordinator, $student, 'Administrator'));
-$check('gate: coordinator promotes student → Coordinator blocked', !$gate($coordinator, $student, 'Coordinator'));
-$check('gate: coordinator demotes fellow coordinator blocked', !$gate($coordinator, $coordinator, 'Student'));
+$check('gate: coordinator promotes student → Administrator blocked', ! $gate($coordinator, $student, 'Administrator'));
+$check('gate: coordinator promotes student → Coordinator blocked', ! $gate($coordinator, $student, 'Coordinator'));
+$check('gate: coordinator demotes fellow coordinator blocked', ! $gate($coordinator, $coordinator, 'Student'));
 $check('gate: administrator edits student (unchanged)', $gate($administrator, $student, 'Student'));
 $check('gate: administrator promotes student → Administrator allowed', $gate($administrator, $student, 'Administrator'));
 $check('gate: administrator promotes coordinator → Administrator allowed', $gate($administrator, $coordinator, 'Administrator'));
@@ -129,5 +130,5 @@ if ($failures === []) {
     exit(0);
 }
 
-echo PHP_EOL, count($failures) . ' check(s) failed.', PHP_EOL;
+echo PHP_EOL, count($failures).' check(s) failed.', PHP_EOL;
 exit(1);

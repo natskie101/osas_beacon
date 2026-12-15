@@ -76,13 +76,13 @@ final class RegulationController extends Controller
         AuditLogger::log(
             'regulation.created',
             'Regulation Created',
-            $regulation['title'] . ' (' . $regulation['public_id'] . ') was created.',
+            $regulation['title'].' ('.$regulation['public_id'].') was created.',
             ['entity_type' => 'regulation', 'entity_id' => (string) $regulation['public_id'], 'tone' => 'blue', 'icon' => 'scale'],
         );
 
         session()->flash('status', 'Regulation created.');
 
-        return redirect(url('/admin/regulations/' . $regulation['public_id']));
+        return redirect(url('/admin/regulations/'.$regulation['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -93,7 +93,7 @@ final class RegulationController extends Controller
         return view('admin/regulations/show', [
             'title' => $regulation['title'],
             'pageTitle' => $regulation['title'],
-            'pageSubtitle' => $regulation['public_id'] . ' · ' . $regulation['status'],
+            'pageSubtitle' => $regulation['public_id'].' · '.$regulation['status'],
             'pageKey' => 'regulations',
             'user' => $actor,
             'role' => $actor['role'],
@@ -133,13 +133,13 @@ final class RegulationController extends Controller
         AuditLogger::log(
             'regulation.updated',
             'Regulation Updated',
-            $updated['title'] . ' (' . $updated['public_id'] . ') was updated.',
+            $updated['title'].' ('.$updated['public_id'].') was updated.',
             ['entity_type' => 'regulation', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit'],
         );
 
         session()->flash('status', 'Regulation saved.');
 
-        return redirect(url('/admin/regulations/' . $updated['public_id']));
+        return redirect(url('/admin/regulations/'.$updated['public_id']));
     }
 
     public function publish(Request $request, string $publicId)
@@ -149,12 +149,12 @@ final class RegulationController extends Controller
         AuditLogger::log(
             'regulation.published',
             'Regulation Published',
-            $regulation['title'] . ' is now visible in the student portal.',
+            $regulation['title'].' is now visible in the student portal.',
             ['entity_type' => 'regulation', 'entity_id' => (string) $regulation['public_id'], 'tone' => 'green', 'icon' => 'scale'],
         );
         session()->flash('status', 'Regulation published.');
 
-        return redirect(url('/admin/regulations/' . $regulation['public_id']));
+        return redirect(url('/admin/regulations/'.$regulation['public_id']));
     }
 
     public function archive(Request $request, string $publicId)
@@ -164,12 +164,12 @@ final class RegulationController extends Controller
         AuditLogger::log(
             'regulation.archived',
             'Regulation Archived',
-            $regulation['title'] . ' was archived.',
+            $regulation['title'].' was archived.',
             ['entity_type' => 'regulation', 'entity_id' => (string) $regulation['public_id'], 'tone' => 'amber', 'icon' => 'fileText'],
         );
         session()->flash('status', 'Regulation archived.');
 
-        return redirect(url('/admin/regulations/' . $regulation['public_id']));
+        return redirect(url('/admin/regulations/'.$regulation['public_id']));
     }
 
     /**
@@ -186,7 +186,7 @@ final class RegulationController extends Controller
         AuditLogger::log(
             'regulation.deleted',
             'Regulation Deleted',
-            $regulation['title'] . ' (' . $regulation['public_id'] . ') was deleted.',
+            $regulation['title'].' ('.$regulation['public_id'].') was deleted.',
             ['entity_type' => 'regulation', 'entity_id' => (string) $regulation['public_id'], 'tone' => 'red', 'icon' => 'trash'],
         );
         session()->flash('status', 'Policy deleted.');
@@ -222,7 +222,7 @@ final class RegulationController extends Controller
             'title' => $isEdit ? 'Edit Regulation' : 'Add Regulation',
             'pageTitle' => $isEdit ? 'Edit Regulation' : 'Add Regulation',
             'pageSubtitle' => $isEdit
-                ? 'Update the policy text, review schedule and publication state for ' . $regulation['public_id'] . '.'
+                ? 'Update the policy text, review schedule and publication state for '.$regulation['public_id'].'.'
                 : 'Add a policy or regulation to the student code of conduct library.',
             'pageKey' => 'regulations',
             'user' => $actor,

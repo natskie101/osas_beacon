@@ -9,12 +9,15 @@ use Illuminate\Support\Facades\DB;
 final class DocumentRequest extends BaseModel
 {
     protected static string $table = 'document_requests';
+
     protected static string $prefix = 'DR';
+
     protected static array $fillable = [
         'student_user_id', 'student_name', 'student_id', 'student_email', 'program', 'year_level',
         'document_type', 'purpose', 'copies', 'delivery_mode', 'status', 'priority', 'requested_at',
         'released_at', 'processed_by', 'remarks', 'attachment',
     ];
+
     protected static array $searchable = ['public_id', 'student_name', 'student_id', 'student_email', 'document_type', 'purpose'];
 
     /** @return array{total:int,submitted:int,review:int,ready:int,released:int,rejected:int,cancelled:int} */

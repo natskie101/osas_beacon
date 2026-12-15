@@ -10,6 +10,7 @@ use App\Models\Participation;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
+use App\Services\R2Storage;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ final class AnalyticsController extends Controller
         if ($search !== '') {
             $students = array_values(array_filter(
                 $students,
-                static fn (array $student): bool => str_contains(mb_strtolower((string) $student['first_name'] . ' ' . $student['last_name']), $search)
+                static fn (array $student): bool => str_contains(mb_strtolower((string) $student['first_name'].' '.$student['last_name']), $search)
                     || str_contains(mb_strtolower((string) $student['email']), $search)
                     || str_contains(mb_strtolower((string) $student['student_id']), $search)
                     || str_contains(mb_strtolower((string) $student['program']), $search),
@@ -117,7 +118,7 @@ final class AnalyticsController extends Controller
         return view('admin/analytics/show', [
             'title' => 'Student Tracking Logs',
             'pageTitle' => 'View Student Profile & Tracking Logs',
-            'pageSubtitle' => trim($student['first_name'] . ' ' . $student['last_name']) . ' · ' . $student['public_id'],
+            'pageSubtitle' => trim($student['first_name'].' '.$student['last_name']).' · '.$student['public_id'],
             'pageKey' => 'analytics',
             'user' => $actor,
             'role' => $actor['role'],
@@ -162,15 +163,15 @@ final class AnalyticsController extends Controller
     {
         $file = File::latestForEntity('user_profile_photo', (string) $userId);
 
-        if ($file === null || !in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
+        if ($file === null || ! in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
             return null;
         }
 
         // A legacy row without its stored bytes must not render as a broken
         // image. R2-backed rows keep no local copy, so is_file() would reject
         // every healthy row; they are served by presigned redirect instead.
-        if (str_starts_with((string) $file['stored_name'], \App\Services\R2Storage::PREFIX)) {
-            return \App\Services\R2Storage::configured() ? $file : null;
+        if (str_starts_with((string) $file['stored_name'], R2Storage::PREFIX)) {
+            return R2Storage::configured() ? $file : null;
         }
 
         return is_file(FileStorage::path($file)) ? $file : null;
@@ -208,7 +209,7 @@ final class AnalyticsController extends Controller
         AuditLogger::log(
             'orientation.progress_notified',
             'Orientation Progress Notification Sent',
-            'An orientation progress update was sent to ' . trim($student['first_name'] . ' ' . $student['last_name']) . '.',
+            'An orientation progress update was sent to '.trim($student['first_name'].' '.$student['last_name']).'.',
             [
                 'entity_type' => 'orientation_progress',
                 'entity_id' => (string) $student['public_id'],
@@ -218,9 +219,9 @@ final class AnalyticsController extends Controller
             ],
         );
 
-        session()->flash('status', 'Orientation progress notification sent to ' . trim($student['first_name'] . ' ' . $student['last_name']) . '.');
+        session()->flash('status', 'Orientation progress notification sent to '.trim($student['first_name'].' '.$student['last_name']).'.');
         $destination = ($data['return_to'] ?? 'list') === 'tracking'
-            ? '/admin/analytics/' . $student['public_id']
+            ? '/admin/analytics/'.$student['public_id']
             : '/admin/analytics';
 
         return redirect(url($destination));
@@ -265,7 +266,7 @@ final class AnalyticsController extends Controller
         AuditLogger::log(
             'orientation.progress_bulk_notified',
             'Bulk Orientation Progress Notifications Sent',
-            'An orientation progress update was sent to ' . \count($recipients) . ' non-compliant students.',
+            'An orientation progress update was sent to '.\count($recipients).' non-compliant students.',
             [
                 'entity_type' => 'orientation_progress',
                 'entity_id' => 'bulk',
@@ -274,7 +275,7 @@ final class AnalyticsController extends Controller
             ],
         );
 
-        session()->flash('status', 'Orientation progress notification sent to ' . \count($recipients) . ' non-compliant students.');
+        session()->flash('status', 'Orientation progress notification sent to '.\count($recipients).' non-compliant students.');
 
         return redirect(url('/admin/analytics'));
     }

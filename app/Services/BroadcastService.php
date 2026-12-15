@@ -11,7 +11,7 @@ final class BroadcastService
     /**
      * Deliver a broadcast to the selected audience.
      *
-     * @param array<string, mixed> $broadcast
+     * @param  array<string, mixed>  $broadcast
      * @return array{recipients:int,delivered:int,emails:int}
      */
     public static function send(array $broadcast): array
@@ -34,7 +34,7 @@ final class BroadcastService
                 (string) $broadcast['public_id'],
             );
 
-            if (str_contains((string) $broadcast['channel'], 'Email') && !empty($recipient['email'])) {
+            if (str_contains((string) $broadcast['channel'], 'Email') && ! empty($recipient['email'])) {
                 Mailer::send((string) $recipient['email'], $subject, $message);
                 $emails++;
             }

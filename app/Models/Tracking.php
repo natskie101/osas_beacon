@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class Tracking extends BaseModel
 {
     protected static string $table = 'tracking';
+
     protected static string $prefix = 'TRK';
+
     protected static array $fillable = [
         'title', 'type', 'views', 'unique_visitors', 'avg_time', 'engagement', 'last_viewed',
         'trend', 'source_id',
     ];
+
     protected static array $searchable = ['public_id', 'title', 'type', 'source_id'];
 
     /** @return array{total_views:int,unique_visitors:int,avg_engagement:float,items:int} */

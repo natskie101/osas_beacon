@@ -12,6 +12,7 @@ use App\Models\Tracking;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
+use App\Services\OrientationQuizService;
 use App\Support\Exceptions\NotFoundHttpException;
 use Illuminate\Http\Request;
 
@@ -61,17 +62,17 @@ final class OrientationController extends Controller
         OrientationModule::incrementViews((int) $module['id']);
         Tracking::record((string) $module['title'], 'Orientation', (string) $module['public_id']);
         $progress = OrientationProgress::find((int) $actor['id'], (int) $module['id']);
-        $mediaFile = !empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null;
+        $mediaFile = ! empty($module['media_file_id']) ? File::find((int) $module['media_file_id']) : null;
         $videoRequired = self::videoRequired($module, $mediaFile);
-        $quiz = \App\Services\OrientationQuizService::findForModule((int) $module['id']);
-        $quizAttempts = $quiz !== null ? \App\Services\OrientationQuizService::attempts((int) $quiz['id'], (int) $actor['id']) : [];
+        $quiz = OrientationQuizService::findForModule((int) $module['id']);
+        $quizAttempts = $quiz !== null ? OrientationQuizService::attempts((int) $quiz['id'], (int) $actor['id']) : [];
         $latestAttempt = $quizAttempts[0] ?? null;
         $quizAvailable = $quiz !== null && $quiz['status'] === 'Published' && $module['verification_method'] === 'Quiz Assessment';
 
         return view('student/orientation/show', [
             'title' => $module['title'],
             'pageTitle' => $module['title'],
-            'pageSubtitle' => $module['category'] . ' · ' . $module['duration_minutes'] . ' min',
+            'pageSubtitle' => $module['category'].' · '.$module['duration_minutes'].' min',
             'pageKey' => 'orientation',
             'user' => $actor,
             'role' => $actor['role'],
@@ -82,7 +83,7 @@ final class OrientationController extends Controller
             // Modules without a playable video of our own (PDFs, embedded links,
             // no media at all) are never gated - there is nothing to verify.
             'videoRequired' => $videoRequired,
-            'videoWatched' => !$videoRequired || OrientationProgress::videoWatched((int) $actor['id'], (int) $module['id']),
+            'videoWatched' => ! $videoRequired || OrientationProgress::videoWatched((int) $actor['id'], (int) $module['id']),
             'quiz' => $quizAvailable ? $quiz : null,
             'quizAttempts' => $quizAttempts,
             'latestAttempt' => $latestAttempt,
@@ -113,8 +114,8 @@ final class OrientationController extends Controller
      * one case where "watched it to the end" can actually be verified. Embedded
      * iframes (YouTube/Drive) and non-video content always return false.
      *
-     * @param array<string, mixed> $module
-     * @param array<string, mixed>|null $mediaFile
+     * @param  array<string, mixed>  $module
+     * @param  array<string, mixed>|null  $mediaFile
      */
     public static function videoRequired(array $module, ?array $mediaFile = null): bool
     {
@@ -128,7 +129,7 @@ final class OrientationController extends Controller
             $mediaFile = File::find($fileId);
         }
 
-        if ($mediaFile === null || !str_starts_with((string) ($mediaFile['mime_type'] ?? ''), 'video/')) {
+        if ($mediaFile === null || ! str_starts_with((string) ($mediaFile['mime_type'] ?? ''), 'video/')) {
             return false;
         }
 
@@ -165,10 +166,10 @@ final class OrientationController extends Controller
             throw new NotFoundHttpException('The requested orientation module could not be found.');
         }
 
-        if (self::videoRequired($module) && !OrientationProgress::videoWatched((int) $actor['id'], (int) $module['id'])) {
+        if (self::videoRequired($module) && ! OrientationProgress::videoWatched((int) $actor['id'], (int) $module['id'])) {
             session()->flash('error', 'Watch the video all the way to the end before acknowledging this module.');
 
-            return redirect(url('/student/orientation/' . $module['public_id']));
+            return redirect(url('/student/orientation/'.$module['public_id']));
         }
 
         $newlyCompleted = OrientationProgress::complete((int) $actor['id'], (int) $module['id']);
@@ -177,7 +178,7 @@ final class OrientationController extends Controller
             NotificationService::send(
                 (int) $actor['id'],
                 'Orientation Module Completed',
-                $module['title'] . ' has been marked complete. Your orientation progress has been updated.',
+                $module['title'].' has been marked complete. Your orientation progress has been updated.',
                 'success',
                 'orientation',
                 (string) $module['public_id'],
@@ -185,7 +186,7 @@ final class OrientationController extends Controller
             AuditLogger::log(
                 'orientation.completed',
                 'Orientation Module Completed',
-                $module['title'] . ' was marked complete by ' . trim($actor['first_name'] . ' ' . $actor['last_name']) . '.',
+                $module['title'].' was marked complete by '.trim($actor['first_name'].' '.$actor['last_name']).'.',
                 ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'green', 'icon' => 'checkCircle', 'target_user_id' => (int) $actor['id']],
             );
             session()->flash('status', 'Module marked complete. Your orientation progress has been updated.');
@@ -193,6 +194,6 @@ final class OrientationController extends Controller
             session()->flash('status', 'This module is already marked complete.');
         }
 
-        return redirect(url('/student/orientation/' . $module['public_id']));
+        return redirect(url('/student/orientation/'.$module['public_id']));
     }
 }

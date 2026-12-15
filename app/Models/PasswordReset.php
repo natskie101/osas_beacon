@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Support\Str;
 use Illuminate\Support\Facades\DB;
 
 final class PasswordReset

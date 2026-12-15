@@ -45,8 +45,8 @@ final class LegacyRedirectController extends Controller
 
     public function coordinator(Request $request, string $page)
     {
-        if (!str_ends_with(strtolower($page), '.html')) {
-            throw new NotFoundHttpException();
+        if (! str_ends_with(strtolower($page), '.html')) {
+            throw new NotFoundHttpException;
         }
 
         $key = preg_replace('/\.html$/i', '', $page) ?? $page;
@@ -56,8 +56,8 @@ final class LegacyRedirectController extends Controller
 
     public function student(Request $request, string $page)
     {
-        if (!str_ends_with(strtolower($page), '.html')) {
-            throw new NotFoundHttpException();
+        if (! str_ends_with(strtolower($page), '.html')) {
+            throw new NotFoundHttpException;
         }
 
         $key = preg_replace('/\.html$/i', '', $page) ?? $page;

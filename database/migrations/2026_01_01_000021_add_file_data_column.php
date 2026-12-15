@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('files', function (Blueprint $table): void {
-            if (!Schema::hasColumn('files', 'file_data')) {
+            if (! Schema::hasColumn('files', 'file_data')) {
                 $table->text('file_data')->nullable();
             }
         });

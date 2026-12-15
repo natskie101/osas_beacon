@@ -37,7 +37,7 @@ final class LoginController extends Controller
 
     public function store(Request $request)
     {
-        $data = (new LoginRequest())->validate($request);
+        $data = (new LoginRequest)->validate($request);
         $ip = $request->ip();
 
         if (LoginThrottle::tooManyAttempts($data['email'])) {
@@ -49,7 +49,7 @@ final class LoginController extends Controller
 
         $result = $this->attempt($data['email'], $data['password'], $request->boolean('remember'));
 
-        if (!$result['ok']) {
+        if (! $result['ok']) {
             LoginThrottle::recordFailure($data['email'], $ip);
             session()->flash('errors', ['email' => $result['message']]);
             session()->flashInput(['email' => $data['email']]);
@@ -82,7 +82,7 @@ final class LoginController extends Controller
     {
         $user = User::findByEmail($email);
 
-        if ($user === null || !password_verify($password, (string) $user['password_hash'])) {
+        if ($user === null || ! password_verify($password, (string) $user['password_hash'])) {
             return [
                 'ok' => false,
                 'message' => 'Incorrect email or password. Please try again.',
@@ -125,17 +125,17 @@ final class LoginController extends Controller
 
     private function safeIntended(mixed $intended, ?Role $role): ?string
     {
-        if ($role === null || !is_string($intended) || $intended === '' || $intended === '/login') {
+        if ($role === null || ! is_string($intended) || $intended === '' || $intended === '/login') {
             return null;
         }
 
-        if (!str_starts_with($intended, '/') || str_starts_with($intended, '//')) {
+        if (! str_starts_with($intended, '/') || str_starts_with($intended, '//')) {
             return null;
         }
 
         $prefix = $role === Role::Student ? '/student/' : '/admin/';
 
-        if (!str_starts_with($intended, $prefix)) {
+        if (! str_starts_with($intended, $prefix)) {
             return null;
         }
 

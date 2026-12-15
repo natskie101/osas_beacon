@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class Broadcast extends BaseModel
 {
     protected static string $table = 'broadcasts';
+
     protected static string $prefix = 'NOTIF';
+
     protected static array $fillable = [
         'subject', 'message', 'channel', 'status', 'audience', 'scheduled_at', 'sent_at',
         'reach', 'delivered', 'opened', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'subject', 'message', 'audience'];
 
     /** @return array{total:int,draft:int,pending:int,scheduled:int,sent:int,reach:int,opened:int} */
@@ -39,7 +42,7 @@ final class Broadcast extends BaseModel
 
         if ($audience !== null && $audience !== '') {
             $query->where(static function ($group) use ($audience): void {
-                $group->where('audience', 'like', '%' . $audience . '%')
+                $group->where('audience', 'like', '%'.$audience.'%')
                     ->orWhere('audience', 'like', 'All%');
             });
         }

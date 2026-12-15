@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class Regulation extends BaseModel
 {
     protected static string $table = 'regulations';
+
     protected static string $prefix = 'REG';
+
     protected static array $fillable = [
         'reference_code', 'title', 'category', 'severity', 'audience', 'status', 'effective_date',
         'review_schedule', 'approval_body', 'views', 'summary', 'body', 'sanctions', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'reference_code', 'title', 'summary', 'body', 'category'];
 
     /** @return array{total:int,published:int,pending:int,draft:int,archived:int,views:int} */

@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(NvidiaService::class, fn () => new NvidiaService());
+        $this->app->singleton(NvidiaService::class, fn () => new NvidiaService);
     }
 
     /**
@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // Native auth wiring: an array-backed user provider and a session
         // guard that preserves the portal's beacon_remember cookie scheme and
         // the Active-status login gate (see App\Auth\BeaconSessionGuard).
-        Auth::provider('beacon', fn ($app, $config) => new ArrayUserProvider());
+        Auth::provider('beacon', fn ($app, $config) => new ArrayUserProvider);
 
         Auth::extend('beacon', function ($app, $name, $config) {
             $guard = new BeaconSessionGuard(

@@ -18,9 +18,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 final class ArrayUser implements Authenticatable
 {
     /** @param array<string, mixed> $attributes */
-    public function __construct(private readonly array $attributes)
-    {
-    }
+    public function __construct(private readonly array $attributes) {}
 
     public function getAuthIdentifierName(): string
     {

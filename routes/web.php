@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
@@ -38,6 +37,7 @@ use App\Http\Controllers\Student\OrientationController as StudentOrientationCont
 use App\Http\Controllers\Student\OrientationQuizController as StudentOrientationQuizController;
 use App\Http\Controllers\Student\RegulationController as StudentRegulationController;
 use App\Http\Controllers\Student\SupportController as StudentSupportController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,7 +68,7 @@ Route::post('/reset-password/new', [ResetPasswordController::class, 'storeNew'])
 /* Authenticated routes */
 Route::middleware(['auth'])->group(function () {
     Route::post('/logout', [LogoutController::class, 'destroy']);
-    
+
     Route::get('/notifications', [NotificationController::class, 'index']);
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
     Route::post('/notifications/{id}/read', [NotificationController::class, 'read']);
@@ -77,7 +77,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:Coordinator,Administrator'])->group(function () {
         Route::get('/admin', [AdminDashboardController::class, 'index']);
         Route::get('/admin/dashboard', [AdminDashboardController::class, 'index']);
-        
+
         /* User management */
         Route::get('/admin/users', [UserController::class, 'index']);
         Route::get('/admin/users/create', [UserController::class, 'create']);
@@ -92,7 +92,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/admin/users/{publicId}/school-id', [UserController::class, 'uploadSchoolId']);
         Route::get('/admin/users/{publicId}/school-id', [UserController::class, 'downloadSchoolId']);
         Route::get('/admin/users/{publicId}', [UserController::class, 'show']);
-        
+
         /* Support */
         Route::get('/admin/support', [AdminSupportController::class, 'index']);
         Route::post('/admin/support/{publicId}/reply', [AdminSupportController::class, 'reply']);
@@ -188,12 +188,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/admin/analytics/{publicId}/photo', [AnalyticsController::class, 'studentPhoto']);
         Route::post('/admin/analytics/{publicId}/notify', [AnalyticsController::class, 'notifyStudent']);
         Route::get('/admin/analytics/{publicId}', [AnalyticsController::class, 'showStudent']);
-        
+
         Route::get('/admin/reports', [ReportController::class, 'index']);
         Route::get('/admin/reports/orientation/{publicId}/csv', [ReportController::class, 'moduleCsv']);
         Route::get('/admin/reports/orientation/{publicId}/excel', [ReportController::class, 'moduleExcel']);
         Route::get('/admin/reports/orientation/{publicId}', [ReportController::class, 'moduleReport']);
-        
+
         Route::get('/admin/broadcasts', [BroadcastController::class, 'index']);
         Route::get('/admin/broadcasts/create', [BroadcastController::class, 'create']);
         Route::post('/admin/broadcasts', [BroadcastController::class, 'store']);
@@ -262,7 +262,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/student/support/{publicId}/reply', [StudentSupportController::class, 'reply']);
         Route::post('/student/support/{publicId}/close', [StudentSupportController::class, 'close']);
         Route::post('/student/support/{publicId}/rate', [StudentSupportController::class, 'rate']);
-        
+
         Route::get('/student/{page}', [LegacyRedirectController::class, 'student']);
     });
 

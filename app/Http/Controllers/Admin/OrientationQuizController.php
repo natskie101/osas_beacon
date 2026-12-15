@@ -23,8 +23,8 @@ final class OrientationQuizController extends Controller
 
         return view('admin/orientation/quiz', [
             'title' => 'Manage Quiz',
-            'pageTitle' => $module['title'] . ' Quiz',
-            'pageSubtitle' => $module['public_id'] . ' · ' . count($questions) . ' questions',
+            'pageTitle' => $module['title'].' Quiz',
+            'pageSubtitle' => $module['public_id'].' · '.count($questions).' questions',
             'pageKey' => 'orientation',
             'user' => $actor,
             'role' => $actor['role'],
@@ -51,13 +51,13 @@ final class OrientationQuizController extends Controller
         AuditLogger::log(
             'orientation.quiz_saved',
             'Orientation Quiz Saved',
-            $module['title'] . ' quiz settings were updated.',
+            $module['title'].' quiz settings were updated.',
             ['entity_type' => 'orientation', 'entity_id' => (string) $module['public_id'], 'tone' => 'blue', 'icon' => 'fileText'],
         );
 
         session()->flash('status', 'Quiz settings saved.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id'] . '/quiz'));
+        return redirect(url('/admin/orientation/'.$module['public_id'].'/quiz'));
     }
 
     public function storeQuestion(Request $request, string $modulePublicId)
@@ -72,7 +72,7 @@ final class OrientationQuizController extends Controller
         OrientationQuizService::saveQuestion((int) $quiz['id'], $this->questionData($request));
         session()->flash('status', 'Question added.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id'] . '/quiz'));
+        return redirect(url('/admin/orientation/'.$module['public_id'].'/quiz'));
     }
 
     public function updateQuestion(Request $request, string $modulePublicId, string $questionId)
@@ -91,7 +91,7 @@ final class OrientationQuizController extends Controller
         OrientationQuizService::saveQuestion((int) $quiz['id'], $this->questionData($request), (int) $questionId);
         session()->flash('status', 'Question updated.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id'] . '/quiz'));
+        return redirect(url('/admin/orientation/'.$module['public_id'].'/quiz'));
     }
 
     public function deleteQuestion(Request $request, string $modulePublicId, string $questionId)
@@ -105,7 +105,7 @@ final class OrientationQuizController extends Controller
 
         session()->flash('status', 'Question removed.');
 
-        return redirect(url('/admin/orientation/' . $module['public_id'] . '/quiz'));
+        return redirect(url('/admin/orientation/'.$module['public_id'].'/quiz'));
     }
 
     /** @return array{prompt:string,points:int,options:list<string>,correct:int} */
@@ -120,7 +120,7 @@ final class OrientationQuizController extends Controller
             throw new ValidationException(['prompt' => 'Enter the question text.'], $request->input());
         }
 
-        if (!is_array($rawOptions)) {
+        if (! is_array($rawOptions)) {
             $rawOptions = [];
         }
 

@@ -38,7 +38,7 @@ final class TechnicalAdminOverview
         $activityByDate = [];
 
         for ($offset = 6; $offset >= 0; $offset--) {
-            $date = date('Y-m-d', strtotime('-' . $offset . ' days'));
+            $date = date('Y-m-d', strtotime('-'.$offset.' days'));
             $activityByDate[$date] = [
                 'date' => $date,
                 'label' => date('D', strtotime($date)),
@@ -82,16 +82,16 @@ final class TechnicalAdminOverview
 
         $missingExtensions = array_values(array_filter(
             ['pdo_pgsql', 'mbstring', 'fileinfo', 'json', 'openssl'],
-            static fn (string $extension): bool => !extension_loaded($extension),
+            static fn (string $extension): bool => ! extension_loaded($extension),
         ));
         $storagePaths = [
-            'Logs' => BASE_PATH . '/storage/logs',
-            'Sessions' => BASE_PATH . '/storage/framework/sessions',
-            'Uploads' => BASE_PATH . '/storage/uploads',
+            'Logs' => BASE_PATH.'/storage/logs',
+            'Sessions' => BASE_PATH.'/storage/framework/sessions',
+            'Uploads' => BASE_PATH.'/storage/uploads',
         ];
         $unwritablePaths = array_keys(array_filter(
             $storagePaths,
-            static fn (string $path): bool => !is_dir($path) || !is_writable($path),
+            static fn (string $path): bool => ! is_dir($path) || ! is_writable($path),
         ));
         $supportCounts = SupportTicket::counts();
         $documentStatuses = self::statusCounts(
@@ -169,14 +169,14 @@ final class TechnicalAdminOverview
                     'ok' => $missingExtensions === [],
                     'detail' => $missingExtensions === []
                         ? 'All required extensions are loaded.'
-                        : 'Missing: ' . implode(', ', $missingExtensions),
+                        : 'Missing: '.implode(', ', $missingExtensions),
                 ],
                 [
                     'label' => 'Storage permissions',
                     'ok' => $unwritablePaths === [],
                     'detail' => $unwritablePaths === []
                         ? 'Logs, sessions, and uploads are writable.'
-                        : 'Check: ' . implode(', ', $unwritablePaths),
+                        : 'Check: '.implode(', ', $unwritablePaths),
                 ],
             ],
             'top_announcements' => DB::table('announcements')
@@ -203,7 +203,7 @@ final class TechnicalAdminOverview
     }
 
     /**
-     * @param list<string> $statuses
+     * @param  list<string>  $statuses
      * @return array<string, int>
      */
     private static function statusCounts(string $table, array $statuses): array
@@ -259,8 +259,8 @@ final class TechnicalAdminOverview
     /**
      * Count one queue and work out how long its oldest row has been waiting.
      *
-     * @param Builder $query The queue's filters; aggregates run on clones, so it stays reusable.
-     * @param string  $url   The admin index that shows these rows.
+     * @param  Builder  $query  The queue's filters; aggregates run on clones, so it stays reusable.
+     * @param  string  $url  The admin index that shows these rows.
      * @return array{key:string,label:string,count:int,oldest_days:int,url:string}
      */
     private static function queueEntry(string $key, string $label, Builder $query, string $url): array

@@ -11,11 +11,10 @@ use App\Models\File;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
-use App\Support\Html;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class EventController extends Controller
 {
@@ -71,10 +70,10 @@ final class EventController extends Controller
             DB::table('files')->where('id', (int) $uploaded[0]['file_id'])->update(['entity_id' => (string) $event['public_id']]);
         }
 
-        AuditLogger::log('event.created', 'Event Created', $event['title'] . ' (' . $event['public_id'] . ') was scheduled.', ['entity_type' => 'event', 'entity_id' => (string) $event['public_id'], 'tone' => 'blue', 'icon' => 'calendar']);
+        AuditLogger::log('event.created', 'Event Created', $event['title'].' ('.$event['public_id'].') was scheduled.', ['entity_type' => 'event', 'entity_id' => (string) $event['public_id'], 'tone' => 'blue', 'icon' => 'calendar']);
         session()->flash('status', 'Event created.');
 
-        return redirect(url('/admin/events/' . $event['public_id']));
+        return redirect(url('/admin/events/'.$event['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -85,7 +84,7 @@ final class EventController extends Controller
         return view('admin/events/show', [
             'title' => $event['title'],
             'pageTitle' => $event['title'],
-            'pageSubtitle' => $event['public_id'] . ' · ' . $event['status'],
+            'pageSubtitle' => $event['public_id'].' · '.$event['status'],
             'pageKey' => 'events',
             'user' => $actor,
             'role' => $actor['role'],
@@ -110,7 +109,7 @@ final class EventController extends Controller
             static fn (array $attachment): bool => (int) ($attachment['file_id'] ?? 0) === (int) $fileId,
         ) !== [];
 
-        if (!$attached || $file === null || $file['entity_type'] !== 'event_attachment' || $file['entity_id'] !== $event['public_id']) {
+        if (! $attached || $file === null || $file['entity_type'] !== 'event_attachment' || $file['entity_id'] !== $event['public_id']) {
             throw new NotFoundHttpException('The requested event attachment could not be found.');
         }
 
@@ -132,20 +131,20 @@ final class EventController extends Controller
             DB::table('files')->where('id', (int) $uploaded[0]['file_id'])->update(['entity_id' => (string) $updated['public_id']]);
         }
 
-        AuditLogger::log('event.updated', 'Event Updated', $updated['title'] . ' (' . $updated['public_id'] . ') was updated.', ['entity_type' => 'event', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
+        AuditLogger::log('event.updated', 'Event Updated', $updated['title'].' ('.$updated['public_id'].') was updated.', ['entity_type' => 'event', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit']);
         session()->flash('status', 'Event saved.');
 
-        return redirect(url('/admin/events/' . $updated['public_id']));
+        return redirect(url('/admin/events/'.$updated['public_id']));
     }
 
     public function cancel(Request $request, string $publicId)
     {
         $event = $this->find($publicId);
         Event::update((int) $event['id'], ['status' => 'Cancelled']);
-        AuditLogger::log('event.cancelled', 'Event Cancelled', $event['title'] . ' was cancelled.', ['entity_type' => 'event', 'entity_id' => (string) $event['public_id'], 'tone' => 'amber', 'icon' => 'alert']);
+        AuditLogger::log('event.cancelled', 'Event Cancelled', $event['title'].' was cancelled.', ['entity_type' => 'event', 'entity_id' => (string) $event['public_id'], 'tone' => 'amber', 'icon' => 'alert']);
         session()->flash('status', 'Event cancelled.');
 
-        return redirect(url('/admin/events/' . $event['public_id']));
+        return redirect(url('/admin/events/'.$event['public_id']));
     }
 
     /**
@@ -176,7 +175,7 @@ final class EventController extends Controller
         AuditLogger::log(
             'event.deleted',
             'Event Deleted',
-            $event['title'] . ' (' . $event['public_id'] . ') was deleted.',
+            $event['title'].' ('.$event['public_id'].') was deleted.',
             ['entity_type' => 'event', 'entity_id' => (string) $event['public_id'], 'tone' => 'red', 'icon' => 'trash'],
         );
         session()->flash('status', 'Event deleted.');
@@ -213,7 +212,7 @@ final class EventController extends Controller
         return view('admin/events/form', [
             'title' => $isEdit ? 'Edit Event' : 'Create Event',
             'pageTitle' => $isEdit ? 'Edit Event' : 'Create Event',
-            'pageSubtitle' => $isEdit ? 'Update the schedule, venue and publication details for ' . $event['public_id'] . '.' : 'Schedule a university event or student activity.',
+            'pageSubtitle' => $isEdit ? 'Update the schedule, venue and publication details for '.$event['public_id'].'.' : 'Schedule a university event or student activity.',
             'pageKey' => 'events',
             'user' => $actor,
             'role' => $actor['role'],
@@ -243,7 +242,7 @@ final class EventController extends Controller
             'verification' => 'nullable|string|max:200',
         ]);
         $data['start_at'] = db_datetime((string) $data['start_at']);
-        $data['end_at'] = !empty($data['end_at']) ? db_datetime((string) $data['end_at']) : null;
+        $data['end_at'] = ! empty($data['end_at']) ? db_datetime((string) $data['end_at']) : null;
         $data['registered'] = (int) ($data['registered'] ?? 0);
         $data['capacity'] = (int) $data['capacity'];
         // verification is a NOT NULL column with a '' default: clearing the
@@ -273,8 +272,8 @@ final class EventController extends Controller
     }
 
     /**
-     * @param array<string, mixed>|null $event
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>|null  $event
+     * @param  array<string, mixed>  $actor
      * @return list<array{name:string,size:string,file_id:int}>
      */
     private function storeAttachment(Request $request, ?array $event, array $actor): array
@@ -288,7 +287,7 @@ final class EventController extends Controller
         try {
             $stored = FileStorage::storeUpload(
                 $file,
-                'events/' . ($event['public_id'] ?? 'pending'),
+                'events/'.($event['public_id'] ?? 'pending'),
                 'event_attachment',
                 $event['public_id'] ?? 'pending',
                 (int) $actor['id'],

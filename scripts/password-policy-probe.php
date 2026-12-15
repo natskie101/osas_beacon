@@ -22,39 +22,41 @@ use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Http\Requests\Auth\RegisterStudentRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Support\Exceptions\ValidationException;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Http\Request;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 $failures = [];
 
 $check = static function (string $name, bool $ok, string $detail = '') use (&$failures): void {
-    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — ' . $detail, PHP_EOL;
+    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — '.$detail, PHP_EOL;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures[] = $name;
     }
 };
 
 $rejects = static function (object $formRequest, array $payload, string $label) use ($check): void {
     try {
-        $formRequest->validate(Illuminate\Http\Request::create('/probe', 'POST', $payload));
+        $formRequest->validate(Request::create('/probe', 'POST', $payload));
         $check($label, false, 'no exception');
     } catch (ValidationException) {
         $check($label, true);
     } catch (Throwable $exception) {
-        $check($label, false, get_class($exception) . ': ' . $exception->getMessage());
+        $check($label, false, get_class($exception).': '.$exception->getMessage());
     }
 };
 
 $accepts = static function (object $formRequest, array $payload, string $label) use ($check): void {
     try {
-        $formRequest->validate(Illuminate\Http\Request::create('/probe', 'POST', $payload));
+        $formRequest->validate(Request::create('/probe', 'POST', $payload));
         $check($label, true);
     } catch (Throwable $exception) {
-        $check($label, false, get_class($exception) . ': ' . $exception->getMessage());
+        $check($label, false, get_class($exception).': '.$exception->getMessage());
     }
 };
 
@@ -70,16 +72,16 @@ $registerPayload = static fn (string $password): array => [
     'password' => $password, 'password_confirmation' => $password,
 ];
 
-$rejects(new RegisterStudentRequest(), $registerPayload('short-7'), 'register rejects 7-char password');
-$accepts(new RegisterStudentRequest(), $registerPayload('valid-8c'), 'register accepts 8-char password');
+$rejects(new RegisterStudentRequest, $registerPayload('short-7'), 'register rejects 7-char password');
+$accepts(new RegisterStudentRequest, $registerPayload('valid-8c'), 'register accepts 8-char password');
 
 $resetPayload = static fn (string $password): array => [
     'token' => 'a-token-value', 'email' => 'probe-validation@example.com',
     'password' => $password, 'password_confirmation' => $password,
 ];
 
-$rejects(new ResetPasswordRequest(), $resetPayload('short-7'), 'reset rejects 7-char password');
-$accepts(new ResetPasswordRequest(), $resetPayload('valid-8c'), 'reset accepts 8-char password');
+$rejects(new ResetPasswordRequest, $resetPayload('short-7'), 'reset rejects 7-char password');
+$accepts(new ResetPasswordRequest, $resetPayload('valid-8c'), 'reset accepts 8-char password');
 
 $storePayload = static fn (string $password): array => [
     'first_name' => 'Probe', 'last_name' => 'Probe',
@@ -87,8 +89,8 @@ $storePayload = static fn (string $password): array => [
     'password' => $password, 'password_confirmation' => $password,
 ];
 
-$rejects(new StoreUserRequest(), $storePayload('short-7'), 'admin create rejects 7-char password');
-$accepts(new StoreUserRequest(), $storePayload('valid-8c'), 'admin create accepts 8-char password');
+$rejects(new StoreUserRequest, $storePayload('short-7'), 'admin create rejects 7-char password');
+$accepts(new StoreUserRequest, $storePayload('valid-8c'), 'admin create accepts 8-char password');
 
 $updatePayload = static fn (string $password): array => [
     'first_name' => 'Probe', 'last_name' => 'Probe',
@@ -104,5 +106,5 @@ if ($failures === []) {
     exit(0);
 }
 
-echo PHP_EOL, count($failures) . ' check(s) failed.', PHP_EOL;
+echo PHP_EOL, count($failures).' check(s) failed.', PHP_EOL;
 exit(1);

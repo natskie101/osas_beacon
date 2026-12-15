@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\DB;
 final class Event extends BaseModel
 {
     protected static string $table = 'events';
+
     protected static string $prefix = 'EVT';
+
     protected static array $fillable = [
         'title', 'category', 'status', 'start_at', 'end_at', 'venue', 'mode', 'audience',
         'capacity', 'registered', 'description', 'organizer', 'verification', 'attachments', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'title', 'description', 'venue', 'organizer', 'category'];
 
     /** @return array{total:int,scheduled:int,ongoing:int,completed:int,cancelled:int,registered:int} */

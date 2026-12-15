@@ -65,7 +65,7 @@ final class RegulationController extends Controller
         return view('student/regulations/show', [
             'title' => $regulation['title'],
             'pageTitle' => $regulation['title'],
-            'pageSubtitle' => $regulation['reference_code'] . ' · ' . $regulation['category'],
+            'pageSubtitle' => $regulation['reference_code'].' · '.$regulation['category'],
             'pageKey' => 'rules',
             'user' => $actor,
             'role' => $actor['role'],
@@ -82,8 +82,8 @@ final class RegulationController extends Controller
             throw new NotFoundHttpException('The requested regulation could not be found.');
         }
 
-        session()->flash('status', 'You acknowledged "' . $regulation['title'] . '".');
+        session()->flash('status', 'You acknowledged "'.$regulation['title'].'".');
 
-        return redirect(url('/student/rules/' . $regulation['public_id']));
+        return redirect(url('/student/rules/'.$regulation['public_id']));
     }
 }

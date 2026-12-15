@@ -58,7 +58,7 @@ final class DocumentRequestController extends Controller
         return view('admin/document-requests/show', [
             'title' => $documentRequest['document_type'],
             'pageTitle' => $documentRequest['document_type'],
-            'pageSubtitle' => $documentRequest['public_id'] . ' · ' . $documentRequest['student_name'] . ' · ' . $documentRequest['status'],
+            'pageSubtitle' => $documentRequest['public_id'].' · '.$documentRequest['student_name'].' · '.$documentRequest['status'],
             'pageKey' => 'document-requests',
             'user' => $actor,
             'role' => $actor['role'],
@@ -90,17 +90,17 @@ final class DocumentRequestController extends Controller
         }
 
         DocumentRequest::update((int) $documentRequest['id'], $fields);
-        DocumentRequest::addEvent((int) $documentRequest['id'], $newStatus, trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']), trim((string) ($data['remarks'] ?? '')) ?: 'Status changed from ' . $oldStatus . ' to ' . $newStatus . '.');
+        DocumentRequest::addEvent((int) $documentRequest['id'], $newStatus, trim((string) $actor['first_name'].' '.(string) $actor['last_name']), trim((string) ($data['remarks'] ?? '')) ?: 'Status changed from '.$oldStatus.' to '.$newStatus.'.');
         $updated = DocumentRequest::find((int) $documentRequest['id']) ?? $documentRequest;
 
-        if (!empty($updated['student_user_id'])) {
-            NotificationService::send((int) $updated['student_user_id'], 'Document Request Updated', 'Your request for ' . $updated['document_type'] . ' is now marked as ' . $newStatus . '.', $newStatus === 'Released' ? 'success' : 'info', 'document_request', (string) $updated['public_id']);
+        if (! empty($updated['student_user_id'])) {
+            NotificationService::send((int) $updated['student_user_id'], 'Document Request Updated', 'Your request for '.$updated['document_type'].' is now marked as '.$newStatus.'.', $newStatus === 'Released' ? 'success' : 'info', 'document_request', (string) $updated['public_id']);
         }
 
-        AuditLogger::log('document_request.updated', 'Document Request Updated', $updated['public_id'] . ' was moved from ' . $oldStatus . ' to ' . $newStatus . '.', ['entity_type' => 'document_request', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'printer', 'target_user_id' => $updated['student_user_id'] ?? null]);
+        AuditLogger::log('document_request.updated', 'Document Request Updated', $updated['public_id'].' was moved from '.$oldStatus.' to '.$newStatus.'.', ['entity_type' => 'document_request', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'printer', 'target_user_id' => $updated['student_user_id'] ?? null]);
         session()->flash('status', 'Document request updated.');
 
-        return redirect(url('/admin/document-requests/' . $updated['public_id']));
+        return redirect(url('/admin/document-requests/'.$updated['public_id']));
     }
 
     /** @return array<string, mixed> */

@@ -11,11 +11,11 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
@@ -59,7 +59,7 @@ final class ProfileController extends Controller
         $user = auth_user();
         $file = File::latestForEntity('user_profile_photo', (string) $user['id']);
 
-        if ($file === null || !in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
+        if ($file === null || ! in_array($file['mime_type'] ?? '', ['image/jpeg', 'image/png'], true)) {
             throw new NotFoundHttpException('The profile photo could not be found.');
         }
 
@@ -79,7 +79,7 @@ final class ProfileController extends Controller
             // email and password only. Name, role, username and department are
             // managed by OSAS, never editable from this page.
             $rules = [
-                'email' => 'required|email|max:190|unique:users,email,' . $userId,
+                'email' => 'required|email|max:190|unique:users,email,'.$userId,
                 'current_password' => 'nullable|string|max:255',
                 'password' => 'nullable|string|min:8|max:255|confirmed',
             ];
@@ -88,8 +88,8 @@ final class ProfileController extends Controller
                 'first_name' => ['required', 'string', 'max:80', 'regex:/^[a-zA-ZñÑ\s\-\.]+$/'],
                 'middle_name' => ['nullable', 'string', 'max:100', 'regex:/^([a-zA-ZñÑ\s\-\.]+)?$/'],
                 'last_name' => ['required', 'string', 'max:80', 'regex:/^[a-zA-ZñÑ\s\-\.]+$/'],
-                'email' => 'required|email|max:190|unique:users,email,' . $userId,
-                'username' => 'required|string|max:100|unique:users,username,' . $userId,
+                'email' => 'required|email|max:190|unique:users,email,'.$userId,
+                'username' => 'required|string|max:100|unique:users,username,'.$userId,
                 'phone' => ['nullable', 'digits:11'],
                 'current_password' => 'nullable|string|max:255',
                 'password' => 'nullable|string|min:8|max:255|confirmed',
@@ -98,12 +98,12 @@ final class ProfileController extends Controller
             if ($user['role'] === 'Student') {
                 $rules += [
                     'age' => 'required|integer|min:10|max:100',
-                    'department' => 'nullable|in:' . implode(',', config('people.departments', [])),
-                    'program' => 'required|in:' . implode(',', config('people.programs', [])),
-                    'year_level' => 'required|in:' . implode(',', config('people.year_levels', [])),
+                    'department' => 'nullable|in:'.implode(',', config('people.departments', [])),
+                    'program' => 'required|in:'.implode(',', config('people.programs', [])),
+                    'year_level' => 'required|in:'.implode(',', config('people.year_levels', [])),
                 ];
             } else {
-                $rules['department'] = 'nullable|in:' . implode(',', config('people.departments', []));
+                $rules['department'] = 'nullable|in:'.implode(',', config('people.departments', []));
             }
         }
 
@@ -112,7 +112,7 @@ final class ProfileController extends Controller
         $passwordChanged = (string) ($data['password'] ?? '') !== '';
 
         if (($emailChanged || $passwordChanged)
-            && !password_verify((string) ($data['current_password'] ?? ''), (string) $user['password_hash'])) {
+            && ! password_verify((string) ($data['current_password'] ?? ''), (string) $user['password_hash'])) {
             throw new ValidationException(
                 ['current_password' => 'Enter your current password to change your email or password.'],
                 $request->input(),
@@ -147,7 +147,7 @@ final class ProfileController extends Controller
         // upload/remove flag so the page stays email + password only.
         $existingPhoto = $isAdmin ? null : File::latestForEntity('user_profile_photo', (string) $userId);
         $newPhoto = $isAdmin ? null : $this->storeProfilePhoto($request, $userId);
-        $removePhoto = !$isAdmin && $request->boolean('remove_profile_photo');
+        $removePhoto = ! $isAdmin && $request->boolean('remove_profile_photo');
 
         try {
             DB::transaction(static function () use ($user, $userId, $updates, $emailChanged, $passwordChanged, $data): void {
@@ -222,7 +222,7 @@ final class ProfileController extends Controller
         try {
             return FileStorage::storeUpload(
                 $file,
-                'profile-photos/' . $userId,
+                'profile-photos/'.$userId,
                 'user_profile_photo',
                 (string) $userId,
                 $userId,

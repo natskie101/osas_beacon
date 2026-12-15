@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\Exceptions\TooManyRequestsHttpException;
+use App\Support\RateLimiter;
 use Closure;
 use Illuminate\Http\Request;
-use App\Support\RateLimiter;
-use App\Support\Exceptions\TooManyRequestsHttpException;
 use Symfony\Component\HttpFoundation\Response;
 
 class ThrottleRequests
@@ -19,7 +19,7 @@ class ThrottleRequests
     {
         // Method is part of the key so a GET page view never consumes the
         // budget of the POST route that shares the same path.
-        $key = $request->ip() . '|' . $request->method() . '|' . $request->path();
+        $key = $request->ip().'|'.$request->method().'|'.$request->path();
 
         if (RateLimiter::tooManyAttempts($key, $maxAttempts, $decaySeconds)) {
             $retryAfter = RateLimiter::availableIn($key);

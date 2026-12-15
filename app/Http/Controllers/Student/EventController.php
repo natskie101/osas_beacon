@@ -7,8 +7,8 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Models\File;
-use App\Services\FileStorage;
 use App\Models\Tracking;
+use App\Services\FileStorage;
 use App\Support\Exceptions\NotFoundHttpException;
 use Illuminate\Http\Request;
 
@@ -82,7 +82,7 @@ final class EventController extends Controller
         return view('student/events/show', [
             'title' => $event['title'],
             'pageTitle' => $event['title'],
-            'pageSubtitle' => $event['category'] . ' · ' . fmt_datetime($event['start_at']),
+            'pageSubtitle' => $event['category'].' · '.fmt_datetime($event['start_at']),
             'pageKey' => 'events',
             'user' => $actor,
             'role' => $actor['role'],
@@ -105,7 +105,7 @@ final class EventController extends Controller
             static fn (array $attachment): bool => (int) ($attachment['file_id'] ?? 0) === (int) $fileId,
         ) !== [];
 
-        if (!$attached) {
+        if (! $attached) {
             throw new NotFoundHttpException('The requested event attachment could not be found.');
         }
 

@@ -9,12 +9,15 @@ use Illuminate\Support\Facades\DB;
 final class LostFoundItem extends BaseModel
 {
     protected static string $table = 'lost_found_items';
+
     protected static string $prefix = 'LF';
+
     protected static array $fillable = [
         'type', 'title', 'category', 'description', 'location', 'date_occurred', 'reported_by',
         'reporter_email', 'student_id', 'contact', 'status', 'custody', 'attachment', 'image_file_id',
         'posted_at', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'title', 'description', 'location', 'reported_by', 'category'];
 
     /** @return array{total:int,lost:int,found:int,open:int,claim_pending:int,returned:int,unclaimed:int,archived:int} */

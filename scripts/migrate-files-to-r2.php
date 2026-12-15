@@ -18,22 +18,22 @@ declare(strict_types=1);
  * The row is never altered before the object has been confirmed readable from
  * the bucket, so a failure mid-way leaves the file where it was.
  */
-
 $base = dirname(__DIR__);
-require $base . '/vendor/autoload.php';
-$app = require_once $base . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $base.'/vendor/autoload.php';
+$app = require_once $base.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 use App\Services\FileStorage;
 use App\Services\R2Storage;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
 $dryRun = in_array('--dry-run', $argv ?? [], true);
 
-echo 'R2 configured: ' . (R2Storage::configured() ? 'YES' : 'NO') . PHP_EOL;
-echo 'Mode:          ' . ($dryRun ? 'DRY RUN (no changes)' : 'APPLY') . PHP_EOL . PHP_EOL;
+echo 'R2 configured: '.(R2Storage::configured() ? 'YES' : 'NO').PHP_EOL;
+echo 'Mode:          '.($dryRun ? 'DRY RUN (no changes)' : 'APPLY').PHP_EOL.PHP_EOL;
 
-if (!R2Storage::configured()) {
+if (! R2Storage::configured()) {
     echo "Nothing to do - R2 is not configured.\n";
     exit(1);
 }
@@ -59,23 +59,26 @@ foreach ($rows as $row) {
     // missing, which is exactly the file we need to re-upload.
     $path = FileStorage::path((array) $row);
 
-    if (!is_file($path)) {
+    if (! is_file($path)) {
         echo "    SKIP: no source bytes on disk and file_data is empty\n";
         $failed++;
+
         continue;
     }
 
     if ($dryRun) {
-        echo '    dry-run: would upload from ' . $path . PHP_EOL;
+        echo '    dry-run: would upload from '.$path.PHP_EOL;
         $ok++;
+
         continue;
     }
 
     try {
         R2Storage::put($key, $path, (string) $row->mime_type);
     } catch (Throwable $e) {
-        echo '    PUT failed: ' . $e->getMessage() . PHP_EOL;
+        echo '    PUT failed: '.$e->getMessage().PHP_EOL;
         $failed++;
+
         continue;
     }
 
@@ -83,8 +86,9 @@ foreach ($rows as $row) {
     try {
         $url = R2Storage::presignedGet($key);
     } catch (Throwable $e) {
-        echo '    presign failed: ' . $e->getMessage() . PHP_EOL;
+        echo '    presign failed: '.$e->getMessage().PHP_EOL;
         $failed++;
+
         continue;
     }
 
@@ -104,18 +108,19 @@ foreach ($rows as $row) {
         printf("    VERIFY FAILED: HTTP %d, got %d bytes, expected %d\n", $status, $got, $expected);
         echo "    row left untouched\n";
         $failed++;
+
         continue;
     }
 
     echo "    verified: HTTP 200, $got bytes read back from R2\n";
 
     DB::table('files')->where('id', $id)->update([
-        'stored_name' => R2Storage::PREFIX . $key,
+        'stored_name' => R2Storage::PREFIX.$key,
         'file_data' => null,
     ]);
 
     @unlink($path);
-    echo '    migrated to r2: prefix, file_data cleared' . PHP_EOL;
+    echo '    migrated to r2: prefix, file_data cleared'.PHP_EOL;
     $ok++;
 }
 

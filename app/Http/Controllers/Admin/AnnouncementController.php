@@ -81,7 +81,7 @@ final class AnnouncementController extends Controller
         }
 
         foreach (Announcement::decodeList($announcement['attachments'] ?? null) as $attachment) {
-            if (!empty($attachment['file_id'])) {
+            if (! empty($attachment['file_id'])) {
                 DB::table('files')->where('id', (int) $attachment['file_id'])->update(['entity_id' => (string) $announcement['public_id']]);
             }
         }
@@ -89,7 +89,7 @@ final class AnnouncementController extends Controller
         AuditLogger::log(
             'announcement.created',
             'Announcement Created',
-            $announcement['title'] . ' (' . $announcement['public_id'] . ') was created as ' . $announcement['status'] . '.',
+            $announcement['title'].' ('.$announcement['public_id'].') was created as '.$announcement['status'].'.',
             ['entity_type' => 'announcement', 'entity_id' => (string) $announcement['public_id'], 'tone' => 'blue', 'icon' => 'megaphone'],
         );
 
@@ -99,7 +99,7 @@ final class AnnouncementController extends Controller
 
         session()->flash('status', 'Announcement created successfully.');
 
-        return redirect(url('/admin/announcements/' . $announcement['public_id']));
+        return redirect(url('/admin/announcements/'.$announcement['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -110,7 +110,7 @@ final class AnnouncementController extends Controller
         return view('admin/announcements/show', [
             'title' => $announcement['title'],
             'pageTitle' => $announcement['title'],
-            'pageSubtitle' => $announcement['public_id'] . ' · ' . $announcement['status'],
+            'pageSubtitle' => $announcement['public_id'].' · '.$announcement['status'],
             'pageKey' => 'announcements',
             'user' => $actor,
             'role' => $actor['role'],
@@ -148,7 +148,7 @@ final class AnnouncementController extends Controller
         AuditLogger::log(
             'announcement.updated',
             'Announcement Updated',
-            $updated['title'] . ' (' . $updated['public_id'] . ') was updated.',
+            $updated['title'].' ('.$updated['public_id'].') was updated.',
             ['entity_type' => 'announcement', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit'],
         );
 
@@ -158,7 +158,7 @@ final class AnnouncementController extends Controller
 
         session()->flash('status', 'Announcement saved.');
 
-        return redirect(url('/admin/announcements/' . $updated['public_id']));
+        return redirect(url('/admin/announcements/'.$updated['public_id']));
     }
 
     public function publish(Request $request, string $publicId)
@@ -174,14 +174,14 @@ final class AnnouncementController extends Controller
         AuditLogger::log(
             'announcement.published',
             'Announcement Published',
-            $updated['title'] . ' is now visible in the student portal.',
+            $updated['title'].' is now visible in the student portal.',
             ['entity_type' => 'announcement', 'entity_id' => (string) $updated['public_id'], 'tone' => 'green', 'icon' => 'megaphone'],
         );
 
         $this->announce($updated);
         session()->flash('status', 'Announcement published to the student portal.');
 
-        return redirect(url('/admin/announcements/' . $updated['public_id']));
+        return redirect(url('/admin/announcements/'.$updated['public_id']));
     }
 
     public function archive(Request $request, string $publicId)
@@ -192,13 +192,13 @@ final class AnnouncementController extends Controller
         AuditLogger::log(
             'announcement.archived',
             'Announcement Archived',
-            $announcement['title'] . ' was archived and removed from the student portal.',
+            $announcement['title'].' was archived and removed from the student portal.',
             ['entity_type' => 'announcement', 'entity_id' => (string) $announcement['public_id'], 'tone' => 'amber', 'icon' => 'fileText'],
         );
 
         session()->flash('status', 'Announcement archived.');
 
-        return redirect(url('/admin/announcements/' . $announcement['public_id']));
+        return redirect(url('/admin/announcements/'.$announcement['public_id']));
     }
 
     /**
@@ -228,7 +228,7 @@ final class AnnouncementController extends Controller
         AuditLogger::log(
             'announcement.deleted',
             'Announcement Deleted',
-            $announcement['title'] . ' (' . $announcement['public_id'] . ') was deleted.',
+            $announcement['title'].' ('.$announcement['public_id'].') was deleted.',
             ['entity_type' => 'announcement', 'entity_id' => (string) $announcement['public_id'], 'tone' => 'red', 'icon' => 'trash'],
         );
         session()->flash('status', 'Announcement deleted.');
@@ -244,7 +244,7 @@ final class AnnouncementController extends Controller
         if (isset($attachments[(int) $index])) {
             $attachment = $attachments[(int) $index];
 
-            if (!empty($attachment['file_id'])) {
+            if (! empty($attachment['file_id'])) {
                 $file = File::find((int) $attachment['file_id']);
                 if ($file !== null) {
                     FileStorage::delete($file);
@@ -258,7 +258,7 @@ final class AnnouncementController extends Controller
             session()->flash('status', 'Attachment removed.');
         }
 
-        return redirect(url('/admin/announcements/' . $announcement['public_id'] . '/edit'));
+        return redirect(url('/admin/announcements/'.$announcement['public_id'].'/edit'));
     }
 
     public function downloadAttachment(Request $request, string $publicId, string $fileId)
@@ -294,7 +294,7 @@ final class AnnouncementController extends Controller
             'title' => $isEdit ? 'Edit Announcement' : 'Create Announcement',
             'pageTitle' => $isEdit ? 'Edit Announcement' : 'Create Announcement',
             'pageSubtitle' => $isEdit
-                ? 'Update ' . $announcement['public_id'] . ' and control its visibility in the student portal.'
+                ? 'Update '.$announcement['public_id'].' and control its visibility in the student portal.'
                 : 'Compose an official notice, choose its audience and decide when it becomes visible.',
             'pageKey' => 'announcements',
             'user' => $actor,
@@ -331,7 +331,7 @@ final class AnnouncementController extends Controller
      *    date says otherwise: a filled date makes it Scheduled, and clearing the
      *    date on a Scheduled row drops it back to Draft.
      *
-     * @param array<string, mixed>|null $existing
+     * @param  array<string, mixed>|null  $existing
      */
     private function deriveStatus(Request $request, ?array $existing): string
     {
@@ -339,7 +339,7 @@ final class AnnouncementController extends Controller
             return 'Draft';
         }
 
-        if (!empty($request->input('scheduled_for'))) {
+        if (! empty($request->input('scheduled_for'))) {
             return 'Scheduled';
         }
 
@@ -355,7 +355,7 @@ final class AnnouncementController extends Controller
             throw new ValidationException(['scheduled_for' => 'Choose a date and time for the scheduled announcement.'], $data);
         }
 
-        if (($data['status'] ?? '') === 'Scheduled' && !empty($data['scheduled_for'])) {
+        if (($data['status'] ?? '') === 'Scheduled' && ! empty($data['scheduled_for'])) {
             $data['scheduled_for'] = db_datetime((string) $data['scheduled_for']);
             $data['published_at'] = null;
         } elseif (($data['status'] ?? '') === 'Published') {
@@ -363,7 +363,7 @@ final class AnnouncementController extends Controller
             $data['scheduled_for'] = null;
         } else {
             $data['published_at'] = $existing['published_at'] ?? null;
-            $data['scheduled_for'] = !empty($data['scheduled_for']) ? db_datetime((string) $data['scheduled_for']) : null;
+            $data['scheduled_for'] = ! empty($data['scheduled_for']) ? db_datetime((string) $data['scheduled_for']) : null;
         }
     }
 
@@ -372,7 +372,7 @@ final class AnnouncementController extends Controller
     {
         AudienceService::notify(
             (string) $announcement['audience'],
-            'New announcement: ' . $announcement['title'],
+            'New announcement: '.$announcement['title'],
             Html::summary($announcement['summary'] ?: $announcement['body'], 180),
             'info',
             'announcement',
@@ -393,8 +393,8 @@ final class AnnouncementController extends Controller
     }
 
     /**
-     * @param array<string, mixed>|null $announcement
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>|null  $announcement
+     * @param  array<string, mixed>  $actor
      * @return list<array<string, mixed>>
      */
     private function storeAttachments(Request $request, ?array $announcement, array $actor): array
@@ -408,7 +408,7 @@ final class AnnouncementController extends Controller
         try {
             $stored = FileStorage::storeUpload(
                 $file,
-                'announcements/' . ($announcement['public_id'] ?? 'new'),
+                'announcements/'.($announcement['public_id'] ?? 'new'),
                 'announcement',
                 $announcement['public_id'] ?? 'pending',
                 (int) $actor['id'],
@@ -430,7 +430,7 @@ final class AnnouncementController extends Controller
         $attachments = BaseAnnouncementAttachments::from($announcement);
 
         foreach ($attachments as $index => $attachment) {
-            if (!empty($attachment['file_id'])) {
+            if (! empty($attachment['file_id'])) {
                 $attachments[$index]['file'] = File::find((int) $attachment['file_id']);
             }
         }

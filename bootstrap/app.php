@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\ThrottleRequests;
 use App\Support\Exceptions\HttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Foundation\Application;
@@ -9,7 +14,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
-if (!defined('BASE_PATH')) {
+if (! defined('BASE_PATH')) {
     define('BASE_PATH', dirname(__DIR__));
 }
 
@@ -21,17 +26,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'auth' => \App\Http\Middleware\Authenticate::class,
-            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-            'role' => \App\Http\Middleware\EnsureRole::class,
-            'throttle' => \App\Http\Middleware\ThrottleRequests::class,
+            'auth' => Authenticate::class,
+            'guest' => RedirectIfAuthenticated::class,
+            'role' => EnsureRole::class,
+            'throttle' => ThrottleRequests::class,
         ]);
 
         $middleware->validateCsrfTokens();
 
         // Baseline security headers on every response (HSTS, nosniff,
         // referrer policy, clickjacking protection, no X-Powered-By).
-        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->append(SecurityHeaders::class);
 
         // Render terminates TLS at its proxy; trust it so Laravel sees HTTPS
         // (secure cookies, correct https:// URL generation).

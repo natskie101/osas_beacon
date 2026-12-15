@@ -65,7 +65,7 @@ final class RateLimiter
 
         $data = json_decode($content, true);
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             return ['count' => 0, 'expires_at' => 0];
         }
 
@@ -77,12 +77,12 @@ final class RateLimiter
 
     private static function path(string $key): string
     {
-        $directory = BASE_PATH . '/storage/framework/cache/rate-limits';
+        $directory = BASE_PATH.'/storage/framework/cache/rate-limits';
 
-        if (!is_dir($directory) && !@mkdir($directory, 0775, true) && !is_dir($directory)) {
+        if (! is_dir($directory) && ! @mkdir($directory, 0775, true) && ! is_dir($directory)) {
             throw new \RuntimeException('The rate limiter storage directory could not be created.');
         }
 
-        return $directory . '/' . sha1($key) . '.json';
+        return $directory.'/'.sha1($key).'.json';
     }
 }

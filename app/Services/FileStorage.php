@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Response;
 use App\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 final class FileStorage
@@ -31,8 +31,8 @@ final class FileStorage
     ];
 
     /**
-     * @param array<string, mixed> $file
-     * @param array<string, string>|null $allowed
+     * @param  array<string, mixed>  $file
+     * @param  array<string, string>|null  $allowed
      * @return array<string, mixed>
      */
     public static function storeUpload(
@@ -63,34 +63,34 @@ final class FileStorage
 
         $temporary = (string) ($file['tmp_name'] ?? '');
 
-        if ($temporary === '' || !is_uploaded_file($temporary)) {
+        if ($temporary === '' || ! is_uploaded_file($temporary)) {
             throw new RuntimeException('The uploaded file could not be verified.');
         }
 
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($temporary) ?: '';
 
-        if (!isset($allowed[$mime])) {
+        if (! isset($allowed[$mime])) {
             throw new RuntimeException('This file type is not accepted.');
         }
 
         $extension = $allowed[$mime];
         $relativeDirectory = trim(str_replace('\\', '/', $directory), '/');
-        $absoluteDirectory = BASE_PATH . '/storage/uploads/' . $relativeDirectory;
+        $absoluteDirectory = BASE_PATH.'/storage/uploads/'.$relativeDirectory;
 
-        if (!is_dir($absoluteDirectory) && !mkdir($absoluteDirectory, 0775, true) && !is_dir($absoluteDirectory)) {
+        if (! is_dir($absoluteDirectory) && ! mkdir($absoluteDirectory, 0775, true) && ! is_dir($absoluteDirectory)) {
             throw new RuntimeException('The upload directory could not be created.');
         }
 
-        $storedName = Str::random(20) . '.' . $extension;
-        $relativePath = $relativeDirectory . '/' . $storedName;
-        $absolutePath = BASE_PATH . '/storage/uploads/' . $relativePath;
-        $originalName = mb_substr(basename((string) ($file['name'] ?? 'upload.' . $extension)), 0, 180);
+        $storedName = Str::random(20).'.'.$extension;
+        $relativePath = $relativeDirectory.'/'.$storedName;
+        $absolutePath = BASE_PATH.'/storage/uploads/'.$relativePath;
+        $originalName = mb_substr(basename((string) ($file['name'] ?? 'upload.'.$extension)), 0, 180);
 
         if ($originalName === '') {
-            $originalName = 'upload.' . $extension;
+            $originalName = 'upload.'.$extension;
         }
 
-        if (!move_uploaded_file($temporary, $absolutePath)) {
+        if (! move_uploaded_file($temporary, $absolutePath)) {
             throw new RuntimeException('The file could not be saved. Please try again.');
         }
 
@@ -107,7 +107,7 @@ final class FileStorage
             try {
                 R2Storage::put($relativePath, $absolutePath, $mime);
                 $storedOnR2 = true;
-                $storedName = R2Storage::PREFIX . $relativePath;
+                $storedName = R2Storage::PREFIX.$relativePath;
                 @unlink($absolutePath);
             } catch (RuntimeException $exception) {
                 // Keep the local copy below instead. This is deliberately
@@ -124,7 +124,7 @@ final class FileStorage
             }
         }
 
-        if (!$storedOnR2) {
+        if (! $storedOnR2) {
             $binary = file_get_contents($absolutePath);
             $fileData = $binary !== false ? base64_encode($binary) : null;
         }
@@ -162,7 +162,7 @@ final class FileStorage
         }
 
         $relative = str_replace(['\\', '..'], ['/', ''], $stored);
-        $path = BASE_PATH . '/storage/uploads/' . ltrim($relative, '/');
+        $path = BASE_PATH.'/storage/uploads/'.ltrim($relative, '/');
 
         // R2-backed rows keep no local copy: download() redirects to the
         // bucket instead. Only legacy rows self-heal from file_data.
@@ -172,9 +172,9 @@ final class FileStorage
 
         // Self-healing: if ephemeral disk storage was wiped (e.g. Render sleep/restart),
         // automatically restore the file from database backup (file_data) back to disk.
-        if (!is_file($path) && !empty($file['file_data'])) {
+        if (! is_file($path) && ! empty($file['file_data'])) {
             $directory = dirname($path);
-            if (!is_dir($directory)) {
+            if (! is_dir($directory)) {
                 @mkdir($directory, 0775, true);
             }
             $decoded = base64_decode((string) $file['file_data'], true);
@@ -214,9 +214,9 @@ final class FileStorage
     }
 
     /**
-     * @param array<string, mixed> $file
-     * @param string $disposition 'attachment' forces a save dialog; image
-     *   endpoints pass 'inline' so the browser renders them in place.
+     * @param  array<string, mixed>  $file
+     * @param  string  $disposition  'attachment' forces a save dialog; image
+     *                               endpoints pass 'inline' so the browser renders them in place.
      */
     public static function download(array $file, string $disposition = 'attachment'): Response
     {
@@ -227,7 +227,7 @@ final class FileStorage
         // video through PHP. R2 serves the object with its own (inline)
         // disposition, so only the status and location are set here.
         if (str_starts_with($stored, R2Storage::PREFIX)) {
-            if (!R2Storage::configured()) {
+            if (! R2Storage::configured()) {
                 throw new NotFoundHttpException('The stored file could not be found.');
             }
 
@@ -238,7 +238,7 @@ final class FileStorage
 
         $path = self::path($file);
 
-        if (!is_file($path)) {
+        if (! is_file($path)) {
             throw new NotFoundHttpException('The stored file could not be found.');
         }
 

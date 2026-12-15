@@ -9,13 +9,16 @@ use Illuminate\Support\Facades\DB;
 final class OrientationModule extends BaseModel
 {
     protected static string $table = 'orientation_modules';
+
     protected static string $prefix = 'ORIENT';
+
     protected static array $fillable = [
         'title', 'category', 'content_type', 'status', 'audience', 'version', 'duration_minutes',
         'verification_method', 'passing_rate', 'compliance_deadline', 'mandatory',
         'learners', 'completions', 'completion_rate', 'description', 'objectives', 'body',
         'department', 'attachments_count', 'media_file_id', 'video_url', 'created_by',
     ];
+
     protected static array $searchable = ['public_id', 'title', 'description', 'category', 'body'];
 
     /** @return array{total:int,published:int,draft:int,archived:int,learners:int,completions:int,rate:float} */
@@ -71,7 +74,7 @@ final class OrientationModule extends BaseModel
      * Replace the denormalised learner/completion columns with figures
      * computed from orientation_progress for the given module rows.
      *
-     * @param list<array<string, mixed>> $modules
+     * @param  list<array<string, mixed>>  $modules
      * @return list<array<string, mixed>>
      */
     public static function withProgressStats(array $modules): array

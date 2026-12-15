@@ -8,9 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Models\DocumentRequest;
 use App\Services\AuditLogger;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 final class DocumentRequestController extends Controller
 {
@@ -62,7 +62,7 @@ final class DocumentRequestController extends Controller
         $now = date('Y-m-d H:i:s');
         $id = DocumentRequest::create([
             'student_user_id' => (int) $actor['id'],
-            'student_name' => trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']),
+            'student_name' => trim((string) $actor['first_name'].' '.(string) $actor['last_name']),
             'student_id' => (string) ($actor['student_id'] ?? ''),
             'student_email' => (string) $actor['email'],
             'program' => (string) ($actor['program'] ?? ''),
@@ -77,18 +77,18 @@ final class DocumentRequestController extends Controller
             'processed_by' => 'OSAS Records',
         ]);
         $documentRequest = DocumentRequest::find($id);
-        DocumentRequest::addEvent($id, 'Submitted', trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']), 'Request submitted through the student portal.');
+        DocumentRequest::addEvent($id, 'Submitted', trim((string) $actor['first_name'].' '.(string) $actor['last_name']), 'Request submitted through the student portal.');
 
-        NotificationService::send((int) $actor['id'], 'Document Request Received', 'Your request for ' . $data['document_type'] . ' has been received and will be reviewed by OSAS.', 'info', 'document_request', (string) $documentRequest['public_id']);
+        NotificationService::send((int) $actor['id'], 'Document Request Received', 'Your request for '.$data['document_type'].' has been received and will be reviewed by OSAS.', 'info', 'document_request', (string) $documentRequest['public_id']);
 
         foreach (DB::table('users')->where('role', 'Coordinator')->where('status', 'Active')->pluck('id') as $staffId) {
-            NotificationService::send((int) $staffId, 'New Document Request', $documentRequest['student_name'] . ' requested ' . $data['document_type'] . '.', 'info', 'document_request', (string) $documentRequest['public_id']);
+            NotificationService::send((int) $staffId, 'New Document Request', $documentRequest['student_name'].' requested '.$data['document_type'].'.', 'info', 'document_request', (string) $documentRequest['public_id']);
         }
 
-        AuditLogger::log('document_request.created', 'Document Request Submitted', $documentRequest['student_name'] . ' requested ' . $data['document_type'] . '.', ['entity_type' => 'document_request', 'entity_id' => (string) $documentRequest['public_id'], 'tone' => 'blue', 'icon' => 'printer', 'target_user_id' => (int) $actor['id']]);
+        AuditLogger::log('document_request.created', 'Document Request Submitted', $documentRequest['student_name'].' requested '.$data['document_type'].'.', ['entity_type' => 'document_request', 'entity_id' => (string) $documentRequest['public_id'], 'tone' => 'blue', 'icon' => 'printer', 'target_user_id' => (int) $actor['id']]);
         session()->flash('status', 'Your document request has been submitted.');
 
-        return redirect(url('/student/document-requests/' . $documentRequest['public_id']));
+        return redirect(url('/student/document-requests/'.$documentRequest['public_id']));
     }
 
     public function show(Request $request, string $publicId)
@@ -103,7 +103,7 @@ final class DocumentRequestController extends Controller
         return view('student/document-requests/show', [
             'title' => $documentRequest['document_type'],
             'pageTitle' => $documentRequest['document_type'],
-            'pageSubtitle' => $documentRequest['public_id'] . ' · ' . $documentRequest['status'],
+            'pageSubtitle' => $documentRequest['public_id'].' · '.$documentRequest['status'],
             'pageKey' => 'document-requests',
             'user' => $actor,
             'role' => $actor['role'],
@@ -121,18 +121,18 @@ final class DocumentRequestController extends Controller
             throw new NotFoundHttpException('The requested document request could not be found.');
         }
 
-        if (!in_array($documentRequest['status'], ['Submitted', 'Under Review'], true)) {
+        if (! in_array($documentRequest['status'], ['Submitted', 'Under Review'], true)) {
             session()->flash('error', 'This request can no longer be cancelled.');
 
-            return redirect(url('/student/document-requests/' . $documentRequest['public_id']));
+            return redirect(url('/student/document-requests/'.$documentRequest['public_id']));
         }
 
         DocumentRequest::update((int) $documentRequest['id'], ['status' => 'Cancelled']);
-        DocumentRequest::addEvent((int) $documentRequest['id'], 'Cancelled', trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']), 'Request cancelled by the student.');
-        AuditLogger::log('document_request.cancelled', 'Document Request Cancelled', $documentRequest['public_id'] . ' was cancelled by the student.', ['entity_type' => 'document_request', 'entity_id' => (string) $documentRequest['public_id'], 'tone' => 'amber', 'icon' => 'close', 'target_user_id' => (int) $actor['id']]);
+        DocumentRequest::addEvent((int) $documentRequest['id'], 'Cancelled', trim((string) $actor['first_name'].' '.(string) $actor['last_name']), 'Request cancelled by the student.');
+        AuditLogger::log('document_request.cancelled', 'Document Request Cancelled', $documentRequest['public_id'].' was cancelled by the student.', ['entity_type' => 'document_request', 'entity_id' => (string) $documentRequest['public_id'], 'tone' => 'amber', 'icon' => 'close', 'target_user_id' => (int) $actor['id']]);
         session()->flash('status', 'Document request cancelled.');
 
-        return redirect(url('/student/document-requests/' . $documentRequest['public_id']));
+        return redirect(url('/student/document-requests/'.$documentRequest['public_id']));
     }
 
     /** @return array{total:int,active:int,ready:int,released:int} */

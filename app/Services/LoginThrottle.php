@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 final class LoginThrottle
 {
     private const MAX_ATTEMPTS = 5;
+
     private const DECAY_MINUTES = 10;
 
     /**

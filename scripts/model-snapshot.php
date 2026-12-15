@@ -25,7 +25,6 @@ use App\Models\Broadcast;
 use App\Models\DocumentRequest;
 use App\Models\Event;
 use App\Models\File;
-use App\Models\LostFoundClaim;
 use App\Models\LostFoundItem;
 use App\Models\Notification;
 use App\Models\OrientationModule;
@@ -37,16 +36,17 @@ use App\Models\RememberToken;
 use App\Models\SupportTicket;
 use App\Models\Tracking;
 use App\Models\User;
+use Illuminate\Contracts\Console\Kernel;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 /** Recursively drop PDO FETCH_BOTH integer artifacts and stabilise key order. */
 function normalize_tree(mixed $value): mixed
 {
-    if (!is_array($value)) {
+    if (! is_array($value)) {
         return $value;
     }
 
@@ -74,13 +74,13 @@ function normalize_tree(mixed $value): mixed
     $allIntKeys = true;
 
     foreach (array_keys($out) as $key) {
-        if (!is_int($key)) {
+        if (! is_int($key)) {
             $allIntKeys = false;
             break;
         }
     }
 
-    if (!$allIntKeys) {
+    if (! $allIntKeys) {
         ksort($out);
     }
 
@@ -93,7 +93,7 @@ $add = static function (string $key, callable $fn) use (&$snapshot): void {
     try {
         $snapshot[$key] = $fn();
     } catch (Throwable $exception) {
-        $snapshot[$key] = 'EXCEPTION ' . get_class($exception) . ': ' . $exception->getMessage();
+        $snapshot[$key] = 'EXCEPTION '.get_class($exception).': '.$exception->getMessage();
     }
 };
 
@@ -114,7 +114,7 @@ foreach ([
     'SupportTicket' => 'TCS-2026-001',
     'Tracking' => 'TRK-2026-001',
 ] as $class => $publicId) {
-    $fqcn = 'App\\Models\\' . $class;
+    $fqcn = 'App\\Models\\'.$class;
 
     $add("$class.find", static fn (): mixed => $fqcn::find(1));
     $add("$class.find-miss", static fn (): mixed => $fqcn::find(987654));
@@ -371,7 +371,7 @@ foreach ([
     'SupportTicket' => 'TCS-2026-001',
     'Tracking' => 'TRK-2026-001',
 ] as $class => $existingPublicId) {
-    $add("$class.nextPublicId", static fn (): mixed => $invoke('App\\Models\\' . $class, 'nextPublicId'));
+    $add("$class.nextPublicId", static fn (): mixed => $invoke('App\\Models\\'.$class, 'nextPublicId'));
 }
 
 $add('User.uniqueUsername-taken', static fn (): mixed => $invoke(User::class, 'uniqueUsername', 'technical.admin'));
@@ -391,16 +391,16 @@ $add('decodeList.invalid', static fn (): mixed => Announcement::decodeList('not-
 
 // ---------------------------------------------------------------------------
 
-$out = $argv[1] ?? ($root . '/scripts/model-snapshot.json');
+$out = $argv[1] ?? ($root.'/scripts/model-snapshot.json');
 $json = json_encode(
     normalize_tree($snapshot),
     JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
 );
 
 if ($json === false) {
-    fwrite(STDERR, 'json_encode failed: ' . json_last_error_msg() . PHP_EOL);
+    fwrite(STDERR, 'json_encode failed: '.json_last_error_msg().PHP_EOL);
     exit(1);
 }
 
-file_put_contents($out, $json . "\n");
+file_put_contents($out, $json."\n");
 echo 'Wrote ', $out, ' (', count($snapshot), ' entries)', PHP_EOL;

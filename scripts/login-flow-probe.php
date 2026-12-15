@@ -43,12 +43,13 @@ declare(strict_types=1);
 use App\Enums\Role;
 use App\Services\LoginThrottle;
 use App\Support\RateLimiter;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 
 $root = dirname(__DIR__);
-require $root . '/vendor/autoload.php';
-$app = require_once $root . '/bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+require $root.'/vendor/autoload.php';
+$app = require_once $root.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 
 // Safety guard: this probe records failed logins, exhausts a route-throttle
 // key and writes audit rows. Never run it against a production database.
@@ -58,15 +59,15 @@ if ((string) config('database.connections.pgsql.database') !== 'osas_beacon') {
 }
 
 $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
-$seed = json_decode((string) file_get_contents($root . '/database/data/seed.json'), true, 512, JSON_THROW_ON_ERROR);
+$seed = json_decode((string) file_get_contents($root.'/database/data/seed.json'), true, 512, JSON_THROW_ON_ERROR);
 $demoPassword = (string) ($seed['meta']['demoPassword'] ?? 'Beacon@2026');
 
 $failures = [];
 
 $check = static function (string $name, bool $ok, string $detail = '') use (&$failures): void {
-    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — ' . $detail, PHP_EOL;
+    echo ($ok ? 'PASS ' : 'FAIL '), $name, $ok || $detail === '' ? '' : ' — '.$detail, PHP_EOL;
 
-    if (!$ok) {
+    if (! $ok) {
         $failures[] = $name;
     }
 };
@@ -75,12 +76,12 @@ $check = static function (string $name, bool $ok, string $detail = '') use (&$fa
  * Send one request through the kernel, then reset the state that would
  * otherwise leak into the next in-process request.
  *
- * @param array<string, string> $data
- * @param array<string, string> $cookies
+ * @param  array<string, string>  $data
+ * @param  array<string, string>  $cookies
  * @return array{status: int, body: string, cookies: array<string, string>, location: string, token: string}
  */
 $hit = static function (string $method, string $path, array $data = [], array $cookies = [], string $remoteAddr = '127.0.0.1') use ($kernel): array {
-    $request = Request::create('http://localhost' . $path, $method, $data, $cookies);
+    $request = Request::create('http://localhost'.$path, $method, $data, $cookies);
     $request->server->set('REMOTE_ADDR', $remoteAddr);
 
     $response = $kernel->handle($request);
@@ -120,7 +121,7 @@ $flash = static function (array $response): string {
 
     $text = '';
     foreach ($matches[0] as $toast) {
-        $text .= ' ' . trim(preg_replace('/\s+/', ' ', strip_tags($toast)));
+        $text .= ' '.trim(preg_replace('/\s+/', ' ', strip_tags($toast)));
     }
 
     return trim($text);
@@ -150,15 +151,15 @@ $failedLogin = static function (string $email, string $remoteAddr, array $cookie
 
 $ipBase = random_int(2, 200);
 $ips = [
-    'login' => '198.51.100.' . $ipBase,
-    'lock' => '198.51.100.' . ($ipBase + 1),
-    'throttle' => '198.51.100.' . ($ipBase + 2),
-    'fresh' => '198.51.100.' . ($ipBase + 3),
+    'login' => '198.51.100.'.$ipBase,
+    'lock' => '198.51.100.'.($ipBase + 1),
+    'throttle' => '198.51.100.'.($ipBase + 2),
+    'fresh' => '198.51.100.'.($ipBase + 3),
 ];
 
 foreach ($ips as $ip) {
-    RateLimiter::clear($ip . '|POST|login');
-    RateLimiter::clear($ip . '|GET|login');
+    RateLimiter::clear($ip.'|POST|login');
+    RateLimiter::clear($ip.'|GET|login');
 }
 
 $accounts = [
@@ -184,7 +185,7 @@ foreach ($accounts as [$role, $email]) {
 
     $locationPath = parse_url($post['location'], PHP_URL_PATH) ?: '';
     $check(
-        'login.' . strtolower($role->value) . '.redirect',
+        'login.'.strtolower($role->value).'.redirect',
         $post['status'] === 302 && $locationPath === $role->homePath(),
         "status={$post['status']} location={$post['location']}",
     );
@@ -192,8 +193,8 @@ foreach ($accounts as [$role, $email]) {
     $dash = $hit('GET', $locationPath === '' ? '/' : $locationPath, [], $jar, $ips['login']);
     $title = preg_match('/<title>(.*?)<\/title>/s', $dash['body'], $m) === 1 ? trim(preg_replace('/\s+/', ' ', $m[1])) : '';
     $check(
-        'login.' . strtolower($role->value) . '.dashboard',
-        $dash['status'] === 200 && !str_contains($title, 'Sign in to Portal'),
+        'login.'.strtolower($role->value).'.dashboard',
+        $dash['status'] === 200 && ! str_contains($title, 'Sign in to Portal'),
         "status={$dash['status']} title={$title}",
     );
 }
@@ -202,7 +203,7 @@ foreach ($accounts as [$role, $email]) {
 // 2. Per-account lockout (fresh session, one REMOTE_ADDR key).
 // ---------------------------------------------------------------------------
 
-$lockEmail = 'login-flow-probe-' . bin2hex(random_bytes(3)) . '@example.invalid';
+$lockEmail = 'login-flow-probe-'.bin2hex(random_bytes(3)).'@example.invalid';
 $form = $hit('GET', '/login', [], [], $ips['lock']);
 $jar = $form['cookies'];
 $token = $form['token'];
@@ -219,12 +220,12 @@ for ($attempt = 1; $attempt <= 5; $attempt++) {
 $allRejected = count($wrongFlashes) === 5;
 
 foreach ($wrongFlashes as $wrongFlash) {
-    if (!str_contains($wrongFlash, 'Incorrect email or password')) {
+    if (! str_contains($wrongFlash, 'Incorrect email or password')) {
         $allRejected = false;
     }
 }
 
-$check('lock.attempts-1-to-5-rejected', $allRejected, 'flashes=' . implode(' | ', $wrongFlashes));
+$check('lock.attempts-1-to-5-rejected', $allRejected, 'flashes='.implode(' | ', $wrongFlashes));
 
 // 6th attempt: the per-account counter is at 5 -> locked message, not a
 // password check, even though the account does not exist.
@@ -238,7 +239,7 @@ $check(
 );
 
 // Isolation: another account from the SAME ip is unaffected (per-account key).
-$other = $failedLogin('login-flow-probe-other-' . bin2hex(random_bytes(2)) . '@example.invalid', $ips['lock'], $jar, $token);
+$other = $failedLogin('login-flow-probe-other-'.bin2hex(random_bytes(2)).'@example.invalid', $ips['lock'], $jar, $token);
 $check(
     'lock.other-account-unaffected',
     $other['status'] === 302 && str_contains($other['flash'], 'Incorrect email or password'),
@@ -257,7 +258,7 @@ $statuses = [];
 $brandedBody = '';
 
 for ($post = 1; $post <= 21; $post++) {
-    $result = $failedLogin('throttle-probe-' . bin2hex(random_bytes(3)) . '@example.invalid', $ips['throttle'], $jar, $token);
+    $result = $failedLogin('throttle-probe-'.bin2hex(random_bytes(3)).'@example.invalid', $ips['throttle'], $jar, $token);
     $jar = $result['cookies'];
     $token = $result['token'];
     $statuses[] = $result['status'];
@@ -270,15 +271,15 @@ for ($post = 1; $post <= 21; $post++) {
 $check(
     'throttle.20-posts-within-limit',
     count(array_filter($statuses, static fn (int $s): bool => $s === 302)) === 20,
-    'statuses=' . implode(',', $statuses),
+    'statuses='.implode(',', $statuses),
 );
-$check('throttle.21st-post-429', ($statuses[20] ?? 0) === 429, 'status=' . ($statuses[20] ?? 'missing'));
+$check('throttle.21st-post-429', ($statuses[20] ?? 0) === 429, 'status='.($statuses[20] ?? 'missing'));
 $check('throttle.429-branding', str_contains($brandedBody, 'Too Many Requests'));
 
 // A GET from the throttled IP still works: the key includes the method, so
 // the POST flood never locks the account out of loading the sign-in form.
 $stillLoads = $hit('GET', '/login', [], $jar, $ips['throttle']);
-$check('throttle.get-still-served', $stillLoads['status'] === 200, 'status=' . $stillLoads['status']);
+$check('throttle.get-still-served', $stillLoads['status'] === 200, 'status='.$stillLoads['status']);
 
 // Isolation: a different IP still passes the route throttle immediately
 // (fresh key), and a successful sign-in still works end to end after all

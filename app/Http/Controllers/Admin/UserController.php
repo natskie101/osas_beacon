@@ -14,11 +14,11 @@ use App\Models\User;
 use App\Policies\UserPolicy;
 use App\Services\FileStorage;
 use App\Services\UserService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\ForbiddenHttpException;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class UserController extends Controller
@@ -70,12 +70,12 @@ final class UserController extends Controller
         $target = $this->find($publicId);
         UserPolicy::authorize('view', $actor, $target);
 
-        $schoolFile = !empty($target['school_id_file_id']) ? File::find((int) $target['school_id_file_id']) : null;
+        $schoolFile = ! empty($target['school_id_file_id']) ? File::find((int) $target['school_id_file_id']) : null;
 
         return view('admin/users/show', [
             'title' => User::fullName($target),
             'pageTitle' => User::fullName($target),
-            'pageSubtitle' => $target['public_id'] . ' · ' . $target['role'] . ' account',
+            'pageSubtitle' => $target['public_id'].' · '.$target['role'].' account',
             'pageKey' => 'users',
             'user' => $actor,
             'role' => $actor['role'],
@@ -97,8 +97,8 @@ final class UserController extends Controller
     {
         $actor = auth_user();
 
-        if (!UserPolicy::canManageAccounts($actor)) {
-            throw new ForbiddenHttpException();
+        if (! UserPolicy::canManageAccounts($actor)) {
+            throw new ForbiddenHttpException;
         }
 
         return $this->form($actor, null);
@@ -117,14 +117,14 @@ final class UserController extends Controller
     {
         $actor = auth_user();
 
-        if (!UserPolicy::canManageAccounts($actor)) {
-            throw new ForbiddenHttpException();
+        if (! UserPolicy::canManageAccounts($actor)) {
+            throw new ForbiddenHttpException;
         }
 
-        $data = (new StoreUserRequest())->validate($request);
+        $data = (new StoreUserRequest)->validate($request);
 
-        if (!UserPolicy::canCreateRole($actor, (string) $data['role'])) {
-            throw new ForbiddenHttpException();
+        if (! UserPolicy::canCreateRole($actor, (string) $data['role'])) {
+            throw new ForbiddenHttpException;
         }
 
         try {
@@ -133,9 +133,9 @@ final class UserController extends Controller
             throw new ValidationException(['school_id' => $exception->getMessage()], $request->input());
         }
 
-        session()->flash('status', 'Account created for ' . User::fullName($target) . '.');
+        session()->flash('status', 'Account created for '.User::fullName($target).'.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function update(Request $request, string $publicId)
@@ -154,8 +154,8 @@ final class UserController extends Controller
         if ((string) $data['role'] !== (string) $target['role']) {
             UserPolicy::authorize('change_role', $actor, $target);
 
-            if (!UserPolicy::canAssignRole($actor, (string) $data['role'])) {
-                throw new ForbiddenHttpException();
+            if (! UserPolicy::canAssignRole($actor, (string) $data['role'])) {
+                throw new ForbiddenHttpException;
             }
         }
 
@@ -168,9 +168,9 @@ final class UserController extends Controller
             throw new ValidationException(['school_id' => $exception->getMessage()], $request->input());
         }
 
-        session()->flash('status', 'Account details saved for ' . User::fullName($target) . '.');
+        session()->flash('status', 'Account details saved for '.User::fullName($target).'.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function verify(Request $request, string $publicId)
@@ -189,9 +189,9 @@ final class UserController extends Controller
             'green',
         );
 
-        session()->flash('status', User::fullName($target) . ' has been verified and activated.');
+        session()->flash('status', User::fullName($target).' has been verified and activated.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function reject(Request $request, string $publicId)
@@ -215,13 +215,13 @@ final class UserController extends Controller
             $actor,
             'user.rejected',
             'Verification Rejected',
-            'Your account verification was rejected. Reason: ' . $reason,
+            'Your account verification was rejected. Reason: '.$reason,
             'red',
         );
 
-        session()->flash('status', User::fullName($target) . ' was rejected and deactivated.');
+        session()->flash('status', User::fullName($target).' was rejected and deactivated.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function activate(Request $request, string $publicId)
@@ -241,9 +241,9 @@ final class UserController extends Controller
             'green',
         );
 
-        session()->flash('status', User::fullName($target) . ' is active again.');
+        session()->flash('status', User::fullName($target).' is active again.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function deactivate(Request $request, string $publicId)
@@ -256,7 +256,7 @@ final class UserController extends Controller
         if ($target['role'] === 'Coordinator' && DB::table('users')->where('role', 'Coordinator')->where('status', 'Active')->count() <= 1) {
             session()->flash('error', 'The last active coordinator cannot be deactivated.');
 
-            return redirect(url('/admin/users/' . $target['public_id']));
+            return redirect(url('/admin/users/'.$target['public_id']));
         }
 
         UserService::setStatus(
@@ -269,9 +269,9 @@ final class UserController extends Controller
             'red',
         );
 
-        session()->flash('status', User::fullName($target) . ' has been deactivated.');
+        session()->flash('status', User::fullName($target).' has been deactivated.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function archive(Request $request, string $publicId)
@@ -280,13 +280,13 @@ final class UserController extends Controller
         $target = $this->find($publicId);
         UserPolicy::authorize('archive', $actor, $target);
 
-        if (!UserService::archiveAccount($target, $actor)) {
+        if (! UserService::archiveAccount($target, $actor)) {
             session()->flash('error', 'The last active coordinator cannot be archived.');
 
-            return redirect(url('/admin/users/' . $target['public_id']));
+            return redirect(url('/admin/users/'.$target['public_id']));
         }
 
-        session()->flash('status', User::fullName($target) . ' was archived. Their account and history can be restored.');
+        session()->flash('status', User::fullName($target).' was archived. Their account and history can be restored.');
 
         return redirect(url('/admin/users'));
     }
@@ -298,9 +298,9 @@ final class UserController extends Controller
         UserPolicy::authorize('restore', $actor, $target);
         UserService::restoreAccount($target, $actor);
 
-        session()->flash('status', User::fullName($target) . ' was restored with their previous account status.');
+        session()->flash('status', User::fullName($target).' was restored with their previous account status.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function resetPassword(Request $request, string $publicId)
@@ -310,9 +310,9 @@ final class UserController extends Controller
         UserPolicy::authorize('reset_password', $actor, $target);
         UserService::sendPasswordReset($target, $actor);
 
-        session()->flash('status', 'A password reset link was generated for ' . $target['email'] . '. In local mode it is written to storage/logs/mail.log.');
+        session()->flash('status', 'A password reset link was generated for '.$target['email'].'. In local mode it is written to storage/logs/mail.log.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function uploadSchoolId(Request $request, string $publicId)
@@ -325,7 +325,7 @@ final class UserController extends Controller
         if ($file === null) {
             session()->flash('error', 'Choose a school ID file to upload.');
 
-            return redirect(url('/admin/users/' . $target['public_id']));
+            return redirect(url('/admin/users/'.$target['public_id']));
         }
 
         try {
@@ -333,12 +333,12 @@ final class UserController extends Controller
         } catch (RuntimeException $exception) {
             session()->flash('error', $exception->getMessage());
 
-            return redirect(url('/admin/users/' . $target['public_id']));
+            return redirect(url('/admin/users/'.$target['public_id']));
         }
 
-        session()->flash('status', 'School ID uploaded for ' . User::fullName($target) . '.');
+        session()->flash('status', 'School ID uploaded for '.User::fullName($target).'.');
 
-        return redirect(url('/admin/users/' . $target['public_id']));
+        return redirect(url('/admin/users/'.$target['public_id']));
     }
 
     public function downloadSchoolId(Request $request, string $publicId)
@@ -390,7 +390,7 @@ final class UserController extends Controller
             'title' => $isEdit ? 'Edit Account' : 'Add New Account',
             'pageTitle' => $isEdit ? 'Edit Account' : 'Add New Account',
             'pageSubtitle' => $isEdit
-                ? 'Update the profile, access level and account status for ' . User::fullName($target) . '.'
+                ? 'Update the profile, access level and account status for '.User::fullName($target).'.'
                 : 'Create a student or staff account and decide whether it starts active or pending verification.',
             'pageKey' => 'users',
             'user' => $actor,
@@ -442,9 +442,9 @@ final class UserController extends Controller
     }
 
     /**
-     * @param array<string, mixed> $actor
-     * @param array<string, mixed> $target
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $actor
+     * @param  array<string, mixed>  $target
+     * @param  array<string, mixed>  $data
      */
     private function preventSelfPrivilegeChange(array $actor, array $target, array $data): void
     {
@@ -470,7 +470,7 @@ final class UserController extends Controller
 
         $losesCoordinator = (string) $data['role'] !== 'Coordinator' || (string) $data['status'] !== 'Active';
 
-        if (!$losesCoordinator) {
+        if (! $losesCoordinator) {
             return;
         }
 

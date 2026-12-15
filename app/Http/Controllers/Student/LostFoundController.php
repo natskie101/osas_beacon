@@ -12,10 +12,10 @@ use App\Models\Tracking;
 use App\Services\AuditLogger;
 use App\Services\FileStorage;
 use App\Services\NotificationService;
-use Illuminate\Support\Facades\DB;
 use App\Support\Exceptions\NotFoundHttpException;
 use App\Support\Exceptions\ValidationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 final class LostFoundController extends Controller
@@ -81,7 +81,7 @@ final class LostFoundController extends Controller
 
         $mime = (string) ($file['mime_type'] ?? '');
 
-        if (!\in_array($mime, ['image/jpeg', 'image/png'], true)) {
+        if (! \in_array($mime, ['image/jpeg', 'image/png'], true)) {
             throw new NotFoundHttpException('The requested item image could not be found.');
         }
 
@@ -129,7 +129,7 @@ final class LostFoundController extends Controller
         }
 
         $data['date_occurred'] = db_datetime((string) $data['date_occurred']);
-        $data['reported_by'] = trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']);
+        $data['reported_by'] = trim((string) $actor['first_name'].' '.(string) $actor['last_name']);
         $data['reporter_email'] = (string) $actor['email'];
         $data['student_id'] = (string) ($actor['student_id'] ?? '');
         $data['status'] = 'Open';
@@ -143,20 +143,20 @@ final class LostFoundController extends Controller
             DB::table('files')->where('id', (int) $image['file_id'])->update(['entity_id' => (string) $item['public_id']]);
         }
 
-        AuditLogger::log('lost_found.reported', 'Lost & Found Report Submitted', $item['title'] . ' was reported by ' . $data['reported_by'] . '.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'blue', 'icon' => 'search', 'target_user_id' => (int) $actor['id']]);
-        NotificationService::send((int) $actor['id'], 'Lost & Found Report Received', 'Your report for "' . $item['title'] . '" was submitted. OSAS will review it.', 'info', 'lost_found', (string) $item['public_id']);
+        AuditLogger::log('lost_found.reported', 'Lost & Found Report Submitted', $item['title'].' was reported by '.$data['reported_by'].'.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'blue', 'icon' => 'search', 'target_user_id' => (int) $actor['id']]);
+        NotificationService::send((int) $actor['id'], 'Lost & Found Report Received', 'Your report for "'.$item['title'].'" was submitted. OSAS will review it.', 'info', 'lost_found', (string) $item['public_id']);
 
         foreach (DB::table('users')->where('role', 'Coordinator')->where('status', 'Active')->pluck('id') as $staffId) {
-            NotificationService::send((int) $staffId, 'New Lost & Found Report', $item['type'] . ' item "' . $item['title'] . '" was reported by ' . $data['reported_by'] . '.', 'info', 'lost_found', (string) $item['public_id']);
+            NotificationService::send((int) $staffId, 'New Lost & Found Report', $item['type'].' item "'.$item['title'].'" was reported by '.$data['reported_by'].'.', 'info', 'lost_found', (string) $item['public_id']);
         }
 
         session()->flash('status', 'Your report has been submitted.');
 
-        return redirect(url('/student/lost-found/' . $item['public_id']));
+        return redirect(url('/student/lost-found/'.$item['public_id']));
     }
 
     /**
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $actor
      * @return array{file_id:int}|null
      */
     private function storeImage(Request $request, array $actor): ?array
@@ -190,7 +190,7 @@ final class LostFoundController extends Controller
         $item = $this->findOwnEditable($publicId, $actor);
 
         if ($item === null) {
-            return redirect(url('/student/lost-found/' . $publicId));
+            return redirect(url('/student/lost-found/'.$publicId));
         }
 
         $old = old();
@@ -200,13 +200,13 @@ final class LostFoundController extends Controller
         return view('student/lost-found/edit', [
             'title' => 'Edit Report',
             'pageTitle' => 'Edit Your Report',
-            'pageSubtitle' => 'Update the details of ' . $item['public_id'] . ' so OSAS has the most accurate information.',
+            'pageSubtitle' => 'Update the details of '.$item['public_id'].' so OSAS has the most accurate information.',
             'pageKey' => 'lost-found',
             'user' => $actor,
             'role' => $actor['role'],
             'item' => $item,
             'values' => $values,
-            'imageFile' => !empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
+            'imageFile' => ! empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
             'errors' => session('errors', []),
         ]);
     }
@@ -217,7 +217,7 @@ final class LostFoundController extends Controller
         $item = $this->findOwnEditable($publicId, $actor);
 
         if ($item === null) {
-            return redirect(url('/student/lost-found/' . $publicId));
+            return redirect(url('/student/lost-found/'.$publicId));
         }
 
         // Same rules as storeReport(): the reporter may only correct what they
@@ -240,7 +240,7 @@ final class LostFoundController extends Controller
         if ($image !== null) {
             $data['image_file_id'] = $image['file_id'];
 
-            if (!empty($item['image_file_id'])) {
+            if (! empty($item['image_file_id'])) {
                 $oldImage = File::find((int) $item['image_file_id']);
             }
         }
@@ -257,11 +257,11 @@ final class LostFoundController extends Controller
             }
         }
 
-        AuditLogger::log('lost_found.updated', 'Lost & Found Report Edited', $updated['title'] . ' (' . $updated['public_id'] . ') was edited by its reporter.', ['entity_type' => 'lost_found', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit', 'target_user_id' => (int) $actor['id']]);
+        AuditLogger::log('lost_found.updated', 'Lost & Found Report Edited', $updated['title'].' ('.$updated['public_id'].') was edited by its reporter.', ['entity_type' => 'lost_found', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit', 'target_user_id' => (int) $actor['id']]);
 
         session()->flash('status', 'Your report has been updated.');
 
-        return redirect(url('/student/lost-found/' . $updated['public_id']));
+        return redirect(url('/student/lost-found/'.$updated['public_id']));
     }
 
     /**
@@ -272,7 +272,7 @@ final class LostFoundController extends Controller
      * Unclaimed: once a claim is pending the record OSAS is verifying must
      * stay frozen.
      *
-     * @param array<string, mixed> $actor
+     * @param  array<string, mixed>  $actor
      * @return array<string, mixed>|null
      */
     private function findOwnEditable(string $publicId, array $actor): ?array
@@ -289,7 +289,7 @@ final class LostFoundController extends Controller
             return null;
         }
 
-        if (!in_array($item['status'], ['Open', 'Unclaimed'], true)) {
+        if (! in_array($item['status'], ['Open', 'Unclaimed'], true)) {
             session()->flash('error', 'This report can no longer be edited.');
 
             return null;
@@ -319,7 +319,7 @@ final class LostFoundController extends Controller
         return view('student/lost-found/show', [
             'title' => $item['title'],
             'pageTitle' => $item['title'],
-            'pageSubtitle' => $item['type'] . ' · ' . $item['category'] . ' · ' . $item['status'],
+            'pageSubtitle' => $item['type'].' · '.$item['category'].' · '.$item['status'],
             'pageKey' => 'lost-found',
             'user' => $actor,
             'role' => $actor['role'],
@@ -327,7 +327,7 @@ final class LostFoundController extends Controller
             'myClaim' => $myClaim,
             'ownReport' => $ownReport,
             'claims' => $ownReport ? LostFoundItem::claimsFor((int) $item['id']) : [],
-            'imageFile' => !empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
+            'imageFile' => ! empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
             'errors' => session('errors', []),
         ]);
     }
@@ -344,13 +344,13 @@ final class LostFoundController extends Controller
         if ((string) $item['reporter_email'] === (string) $actor['email']) {
             session()->flash('error', 'You cannot submit a claim for your own report.');
 
-            return redirect(url('/student/lost-found/' . $item['public_id']));
+            return redirect(url('/student/lost-found/'.$item['public_id']));
         }
 
-        if (!in_array($item['status'], ['Open', 'Unclaimed', 'Claim Pending'], true)) {
+        if (! in_array($item['status'], ['Open', 'Unclaimed', 'Claim Pending'], true)) {
             session()->flash('error', 'This item is no longer accepting claims.');
 
-            return redirect(url('/student/lost-found/' . $item['public_id']));
+            return redirect(url('/student/lost-found/'.$item['public_id']));
         }
 
         $existing = DB::table('lost_found_claims')
@@ -361,7 +361,7 @@ final class LostFoundController extends Controller
         if ($existing !== null) {
             session()->flash('error', 'You already submitted a claim for this item.');
 
-            return redirect(url('/student/lost-found/' . $item['public_id']));
+            return redirect(url('/student/lost-found/'.$item['public_id']));
         }
 
         $data = $this->validate($request, [
@@ -372,7 +372,7 @@ final class LostFoundController extends Controller
         $claimId = LostFoundClaim::create([
             'item_id' => (int) $item['id'],
             'claimant_user_id' => (int) $actor['id'],
-            'claimant_name' => trim((string) $actor['first_name'] . ' ' . (string) $actor['last_name']),
+            'claimant_name' => trim((string) $actor['first_name'].' '.(string) $actor['last_name']),
             'claimant_email' => (string) $actor['email'],
             'student_id' => (string) ($actor['student_id'] ?? ''),
             'proof' => $data['proof'],
@@ -385,15 +385,15 @@ final class LostFoundController extends Controller
             LostFoundItem::update((int) $item['id'], ['status' => 'Claim Pending']);
         }
 
-        AuditLogger::log('lost_found.claim_submitted', 'Ownership Claim Submitted', $claim['claimant_name'] . ' submitted a claim for ' . $item['title'] . '.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'search', 'target_user_id' => (int) $actor['id']]);
-        NotificationService::send((int) $actor['id'], 'Claim Submitted', 'Your claim for "' . $item['title'] . '" is awaiting OSAS verification.', 'info', 'lost_found', (string) $item['public_id']);
+        AuditLogger::log('lost_found.claim_submitted', 'Ownership Claim Submitted', $claim['claimant_name'].' submitted a claim for '.$item['title'].'.', ['entity_type' => 'lost_found', 'entity_id' => (string) $item['public_id'], 'tone' => 'amber', 'icon' => 'search', 'target_user_id' => (int) $actor['id']]);
+        NotificationService::send((int) $actor['id'], 'Claim Submitted', 'Your claim for "'.$item['title'].'" is awaiting OSAS verification.', 'info', 'lost_found', (string) $item['public_id']);
 
         foreach (DB::table('users')->where('role', 'Coordinator')->where('status', 'Active')->pluck('id') as $staffId) {
-            NotificationService::send((int) $staffId, 'New Ownership Claim', $claim['claimant_name'] . ' filed a claim for "' . $item['title'] . '".', 'warning', 'lost_found', (string) $item['public_id']);
+            NotificationService::send((int) $staffId, 'New Ownership Claim', $claim['claimant_name'].' filed a claim for "'.$item['title'].'".', 'warning', 'lost_found', (string) $item['public_id']);
         }
 
         session()->flash('status', 'Your claim has been submitted for verification.');
 
-        return redirect(url('/student/lost-found/' . $item['public_id']));
+        return redirect(url('/student/lost-found/'.$item['public_id']));
     }
 }

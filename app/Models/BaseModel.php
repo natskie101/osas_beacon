@@ -113,9 +113,9 @@ abstract class BaseModel
     }
 
     /**
-     * @param array<string, mixed> $filters
-     * @param list<string> $statuses
-     * @param array<string, string> $columnFilters
+     * @param  array<string, mixed>  $filters
+     * @param  list<string>  $statuses
+     * @param  array<string, string>  $columnFilters
      * @return array{data: list<array<string, mixed>>, total: int, page: int, per_page: int, last_page: int, from: int, to: int}
      */
     public static function paginate(
@@ -131,7 +131,7 @@ abstract class BaseModel
 
         $applyFilters = static function ($query) use ($filters, $statuses, $columnFilters, $search, $searchable): void {
             if ($search !== '' && $searchable !== []) {
-                $like = '%' . Str::escapeLike($search) . '%';
+                $like = '%'.Str::escapeLike($search).'%';
 
                 $query->where(static function ($group) use ($searchable, $like): void {
                     foreach ($searchable as $column) {
@@ -192,7 +192,7 @@ abstract class BaseModel
         $year = date('Y');
         $prefix = preg_quote(static::$prefix, '/');
         $publicIds = DB::table(static::$table)
-            ->where('public_id', 'like', static::$prefix . '-%')
+            ->where('public_id', 'like', static::$prefix.'-%')
             ->pluck('public_id');
         $max = 0;
         $usesYear = null;
@@ -200,7 +200,7 @@ abstract class BaseModel
         foreach ($publicIds as $publicId) {
             $publicId = (string) $publicId;
 
-            if (preg_match('/^' . $prefix . '-(?:(\d{4})-)?(\d+)$/', $publicId, $matches) !== 1) {
+            if (preg_match('/^'.$prefix.'-(?:(\d{4})-)?(\d+)$/', $publicId, $matches) !== 1) {
                 continue;
             }
 
@@ -218,7 +218,7 @@ abstract class BaseModel
             }
         }
 
-        $format = $usesYear === false ? static::$prefix . '-%03d' : static::$prefix . '-' . $year . '-%03d';
+        $format = $usesYear === false ? static::$prefix.'-%03d' : static::$prefix.'-'.$year.'-%03d';
 
         return sprintf($format, $max + 1);
     }
@@ -230,7 +230,7 @@ abstract class BaseModel
             return $value;
         }
 
-        if (!is_string($value) || trim($value) === '') {
+        if (! is_string($value) || trim($value) === '') {
             return [];
         }
 
