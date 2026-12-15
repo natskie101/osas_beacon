@@ -243,8 +243,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/student/lost-found/report', [StudentLostFoundController::class, 'report']);
         Route::post('/student/lost-found/report', [StudentLostFoundController::class, 'storeReport']);
         Route::get('/student/lost-found/{publicId}/image', [StudentLostFoundController::class, 'downloadImage']);
+        Route::get('/student/lost-found/{publicId}/edit', [StudentLostFoundController::class, 'edit']);
         Route::get('/student/lost-found/{publicId}', [StudentLostFoundController::class, 'show']);
         Route::post('/student/lost-found/{publicId}/claim', [StudentLostFoundController::class, 'claim']);
+        Route::put('/student/lost-found/{publicId}', [StudentLostFoundController::class, 'update']);
 
         Route::get('/student/document-requests', [StudentDocumentRequestController::class, 'index']);
         Route::get('/student/document-requests/create', [StudentDocumentRequestController::class, 'create']);

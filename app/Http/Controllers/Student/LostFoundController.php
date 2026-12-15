@@ -184,6 +184,120 @@ final class LostFoundController extends Controller
         return ['file_id' => (int) $stored['id']];
     }
 
+    public function edit(Request $request, string $publicId)
+    {
+        $actor = auth_user();
+        $item = $this->findOwnEditable($publicId, $actor);
+
+        if ($item === null) {
+            return redirect(url('/student/lost-found/' . $publicId));
+        }
+
+        $old = old();
+        $values = array_merge($item, is_array($old) ? $old : []);
+        $values['date_occurred'] = datetime_input((string) ($values['date_occurred'] ?? ''));
+
+        return view('student/lost-found/edit', [
+            'title' => 'Edit Report',
+            'pageTitle' => 'Edit Your Report',
+            'pageSubtitle' => 'Update the details of ' . $item['public_id'] . ' so OSAS has the most accurate information.',
+            'pageKey' => 'lost-found',
+            'user' => $actor,
+            'role' => $actor['role'],
+            'item' => $item,
+            'values' => $values,
+            'imageFile' => !empty($item['image_file_id']) ? File::find((int) $item['image_file_id']) : null,
+            'errors' => session('errors', []),
+        ]);
+    }
+
+    public function update(Request $request, string $publicId)
+    {
+        $actor = auth_user();
+        $item = $this->findOwnEditable($publicId, $actor);
+
+        if ($item === null) {
+            return redirect(url('/student/lost-found/' . $publicId));
+        }
+
+        // Same rules as storeReport(): the reporter may only correct what they
+        // submitted. status, custody, reported_by, reporter_email, student_id,
+        // posted_at and created_by are deliberately absent -- those are set by
+        // the report itself or by OSAS, never by an edit.
+        $data = $this->validate($request, [
+            'type' => 'required|in:Lost,Found',
+            'title' => 'required|string|max:200',
+            'category' => 'required|string|max:100',
+            'description' => 'required|string|max:2000',
+            'location' => 'required|string|max:180',
+            'date_occurred' => 'required|date',
+            'contact' => 'required|string|max:190',
+        ]);
+
+        $image = $this->storeImage($request, $actor);
+        $oldImage = null;
+
+        if ($image !== null) {
+            $data['image_file_id'] = $image['file_id'];
+
+            if (!empty($item['image_file_id'])) {
+                $oldImage = File::find((int) $item['image_file_id']);
+            }
+        }
+
+        $data['date_occurred'] = db_datetime((string) $data['date_occurred']);
+        LostFoundItem::update((int) $item['id'], $data);
+        $updated = LostFoundItem::find((int) $item['id']) ?? $item;
+
+        if ($image !== null) {
+            DB::table('files')->where('id', (int) $image['file_id'])->update(['entity_id' => (string) $updated['public_id']]);
+
+            if ($oldImage !== null && (int) $oldImage['id'] !== (int) $image['file_id']) {
+                FileStorage::delete($oldImage);
+            }
+        }
+
+        AuditLogger::log('lost_found.updated', 'Lost & Found Report Edited', $updated['title'] . ' (' . $updated['public_id'] . ') was edited by its reporter.', ['entity_type' => 'lost_found', 'entity_id' => (string) $updated['public_id'], 'tone' => 'blue', 'icon' => 'edit', 'target_user_id' => (int) $actor['id']]);
+
+        session()->flash('status', 'Your report has been updated.');
+
+        return redirect(url('/student/lost-found/' . $updated['public_id']));
+    }
+
+    /**
+     * Loads a report the actor is allowed to edit, or null when it is not
+     * editable -- in which case a reason has already been flashed and the
+     * caller just redirects back to the item page. Archived items never load
+     * (findVisible), and a report is only editable while it is still Open or
+     * Unclaimed: once a claim is pending the record OSAS is verifying must
+     * stay frozen.
+     *
+     * @param array<string, mixed> $actor
+     * @return array<string, mixed>|null
+     */
+    private function findOwnEditable(string $publicId, array $actor): ?array
+    {
+        $item = LostFoundItem::findVisible($publicId);
+
+        if ($item === null) {
+            throw new NotFoundHttpException('The requested lost & found item could not be found.');
+        }
+
+        if ((string) $item['reporter_email'] !== (string) $actor['email']) {
+            session()->flash('error', 'Only the reporter can edit this report.');
+
+            return null;
+        }
+
+        if (!in_array($item['status'], ['Open', 'Unclaimed'], true)) {
+            session()->flash('error', 'This report can no longer be edited.');
+
+            return null;
+        }
+
+        return $item;
+    }
+
     public function show(Request $request, string $publicId)
     {
         $actor = auth_user();
