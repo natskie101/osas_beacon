@@ -32,26 +32,26 @@ $recentNotifications = App\Models\Notification::forUser($userId, 5);
                 <div class="notif-menu__head">
                     <span class="notif-menu__title">Notifications</span>
                     <?php if ($unreadNotifications > 0): ?>
-                        <form method="POST" action="{!! url('/notifications/read-all') !!}">
-                            {!! csrf_field() !!}
-                            <button type="submit" class="notif-menu__mark-all">Mark all as read</button>
-                        </form>
+                    <form method="POST" action="{!! url('/notifications/read-all') !!}">
+                        {!! csrf_field() !!}
+                        <button type="submit" class="notif-menu__mark-all">Mark all as read</button>
+                    </form>
                     <?php endif; ?>
                 </div>
                 <div class="notif-menu__list">
                     <?php if ($recentNotifications === []): ?>
-                        <div class="notif-menu__empty">No notifications yet.</div>
+                    <div class="notif-menu__empty">No notifications yet.</div>
                     <?php else: ?>
-                        <?php foreach ($recentNotifications as $notif): ?>
-                            <a class="notif-menu__item{!! empty($notif['read_at']) ? ' notif-menu__item--unread' : '' !!}" href="{!! url('/notifications') !!}">
-                                <span class="notif-menu__item-icon">{!! App\Support\Icons::render('bell', 13) !!}</span>
-                                <div class="notif-menu__item-body">
-                                    <div class="notif-menu__item-title">{{ $notif['title'] }}</div>
-                                    <div class="notif-menu__item-text">{{ $notif['message'] }}</div>
-                                    <div class="notif-menu__item-time">{{ time_ago($notif['created_at']) }}</div>
-                                </div>
-                            </a>
-                        <?php endforeach; ?>
+                    <?php foreach ($recentNotifications as $notif): ?>
+                    <a class="notif-menu__item{!! empty($notif['read_at']) ? ' notif-menu__item--unread' : '' !!}" href="{!! url('/notifications') !!}">
+                        <span class="notif-menu__item-icon">{!! App\Support\Icons::render('bell', 13) !!}</span>
+                        <div class="notif-menu__item-body">
+                            <div class="notif-menu__item-title">{{ $notif['title'] }}</div>
+                            <div class="notif-menu__item-text">{{ $notif['message'] }}</div>
+                            <div class="notif-menu__item-time">{{ time_ago($notif['created_at']) }}</div>
+                        </div>
+                    </a>
+                    <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
                 <div class="notif-menu__foot">
@@ -60,20 +60,25 @@ $recentNotifications = App\Models\Notification::forUser($userId, 5);
             </div>
         </details>
         <details class="account">
-            <summary class="topbar__avatar" aria-label="Account menu"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo" src="{!! url('/profile/photo') !!}" alt=""><?php else: ?>{{ $initials }}<?php endif; ?></summary>
+            <summary class="topbar__avatar" aria-label="Account menu"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo"
+                    src="{!! url('/profile/photo') !!}"
+                    alt=""><?php else: ?>{{ $initials }}<?php endif; ?></summary>
             <div class="account__panel">
                 <div class="account__head">
-                    <span class="avatar"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo" src="{!! url('/profile/photo') !!}" alt=""><?php else: ?>{{ $initials }}<?php endif; ?></span>
+                    <span class="avatar"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo" src="{!! url('/profile/photo') !!}"
+                            alt=""><?php else: ?>{{ $initials }}<?php endif; ?></span>
                     <div>
-                        <div class="account__name">{{ trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) }}</div>
+                        <div class="account__name">
+                            {{ trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) }}</div>
                         <div class="account__role">{{ $user['role'] ?? '' }}</div>
                     </div>
                 </div>
                 <div class="account__mail">{{ $user['email'] ?? '' }}</div>
                 <?php if (in_array($role, ['Coordinator', 'Student', 'Administrator'], true)): ?>
-                    <a class="account__profile-link" href="{!! url('/profile') !!}">My Profile</a>
+                <a class="account__profile-link" href="{!! url('/profile') !!}">My Profile</a>
                 <?php endif; ?>
-                <form method="POST" action="{!! url('/logout') !!}" class="account__form" data-confirm="Sign out of the portal?">
+                <form method="POST" action="{!! url('/logout') !!}" class="account__form"
+                    data-confirm="Sign out of the portal?">
                     {!! csrf_field() !!}
                     <button type="submit" class="btn btn--primary btn--block">
                         {!! App\Support\Icons::render('logout', 14) !!}

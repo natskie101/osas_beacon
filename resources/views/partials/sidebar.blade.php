@@ -19,23 +19,26 @@
     <nav class="nav" aria-label="OSAS portal navigation">
         <ul>
             <?php foreach ($navItems as $index => $item): ?>
-                <li class="nav__item{!! ($pageKey ?? '') === ($item['page'] ?? '') ? ' nav__item--active' : '' !!}">
-                    <a href="{{ url($item['path']) }}">
-                        <span class="nav__ico">{!! App\Support\Icons::render($item['icon'], 15) !!}</span>
-                        <span>{{ $item['label'] }}</span>
-                    </a>
-                </li>
+            <li class="nav__item{!! ($pageKey ?? '') === ($item['page'] ?? '') ? ' nav__item--active' : '' !!}">
+                <a href="{{ url($item['path']) }}">
+                    <span class="nav__ico">{!! App\Support\Icons::render($item['icon'], 15) !!}</span>
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            </li>
             <?php endforeach; ?>
         </ul>
     </nav>
     <div class="sidebar__foot">
         <div class="sidebar__user">
-            <span class="avatar"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo" src="{!! url('/profile/photo') !!}" alt=""><?php else: ?>{{ $initials }}<?php endif; ?></span>
+            <span class="avatar"><?php if ($profilePhotoFile !== null): ?><img class="avatar__photo" src="{!! url('/profile/photo') !!}"
+                    alt=""><?php else: ?>{{ $initials }}<?php endif; ?></span>
             <div>
-                <div class="sidebar__user-name">{{ trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) }}</div>
+                <div class="sidebar__user-name">
+                    {{ trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) }}</div>
                 <div class="sidebar__user-role">{{ $user['role'] ?? '' }}</div>
             </div>
-            <form method="POST" action="{!! url('/logout') !!}" class="sidebar__signout-form" data-confirm="Sign out of the portal?">
+            <form method="POST" action="{!! url('/logout') !!}" class="sidebar__signout-form"
+                data-confirm="Sign out of the portal?">
                 {!! csrf_field() !!}
                 <button type="submit" class="sidebar__signout">
                     {!! App\Support\Icons::render('logout', 15) !!}

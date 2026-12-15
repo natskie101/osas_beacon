@@ -13,7 +13,7 @@ foreach ($options as $index => $option) {
     }
 }
 
-$name = static fn (string $field): string => $fieldPrefix === '' ? $field : $fieldPrefix . '[' . $field . ']';
+$name = static fn(string $field): string => $fieldPrefix === '' ? $field : $fieldPrefix . '[' . $field . ']';
 $optionName = $fieldPrefix === '' ? 'options[]' : $fieldPrefix . '[options][]';
 $correctName = $fieldPrefix === '' ? 'correct' : $fieldPrefix . '[correct]';
 ?>
@@ -23,16 +23,18 @@ $correctName = $fieldPrefix === '' ? 'correct' : $fieldPrefix . '[correct]';
 </div>
 <div class="field">
     <label for="{{ $prefix }}-points">Points</label>
-    <input class="input" id="{{ $prefix }}-points" name="{{ $name('points') }}" type="number" min="1" max="100" value="{{ $question['points'] ?? 1 }}">
+    <input class="input" id="{{ $prefix }}-points" name="{{ $name('points') }}" type="number" min="1"
+        max="100" value="{{ $question['points'] ?? 1 }}">
 </div>
 <div class="quiz-options-editor">
     <?php for ($i = 0; $i < 6; $i++): ?>
-        <div class="quiz-option-row">
-            <label class="checkbox">
-                <input type="radio" name="{{ $correctName }}" value="{!! $i !!}"{!! $correctIndex === $i ? ' checked' : '' !!}>
-                <span>Correct</span>
-            </label>
-            <input class="input" name="{{ $optionName }}" value="{{ $options[$i]['label'] ?? '' }}" placeholder="Option {!! $i + 1 !!}">
-        </div>
+    <div class="quiz-option-row">
+        <label class="checkbox">
+            <input type="radio" name="{{ $correctName }}" value="{!! $i !!}"{!! $correctIndex === $i ? ' checked' : '' !!}>
+            <span>Correct</span>
+        </label>
+        <input class="input" name="{{ $optionName }}" value="{{ $options[$i]['label'] ?? '' }}"
+            placeholder="Option {!! $i + 1 !!}">
+    </div>
     <?php endfor; ?>
 </div>

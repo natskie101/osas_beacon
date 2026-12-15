@@ -46,21 +46,24 @@ $commands = ($portal ?? '') === 'student' ? $studentCommands : $adminCommands;
     <div class="cmd-palette__card">
         <div class="cmd-palette__input-wrap">
             {!! App\Support\Icons::render('search', 16) !!}
-            <input type="text" class="cmd-palette__input" id="cmd-palette-input" placeholder="Type a destination or action..." autocomplete="off">
+            <input type="text" class="cmd-palette__input" id="cmd-palette-input"
+                placeholder="Type a destination or action..." autocomplete="off">
             <kbd class="cmd-palette__kbd">ESC</kbd>
         </div>
         <div class="cmd-palette__list" id="cmd-palette-list">
             <?php foreach ($commands as $cmd): ?>
-                <a class="cmd-palette__item" href="{!! url($cmd['url']) !!}" data-cmd-title="{{ strtolower($cmd['title']) }}" data-cmd-badge="{{ strtolower($cmd['badge']) }}">
-                    <span class="cmd-palette__item-icon">{!! App\Support\Icons::render($cmd['icon'], 16) !!}</span>
-                    <span class="cmd-palette__item-title">{{ $cmd['title'] }}</span>
-                    <span class="cmd-palette__item-badge">{{ $cmd['badge'] }}</span>
-                </a>
+            <a class="cmd-palette__item" href="{!! url($cmd['url']) !!}" data-cmd-title="{{ strtolower($cmd['title']) }}"
+                data-cmd-badge="{{ strtolower($cmd['badge']) }}">
+                <span class="cmd-palette__item-icon">{!! App\Support\Icons::render($cmd['icon'], 16) !!}</span>
+                <span class="cmd-palette__item-title">{{ $cmd['title'] }}</span>
+                <span class="cmd-palette__item-badge">{{ $cmd['badge'] }}</span>
+            </a>
             <?php endforeach; ?>
             <div class="cmd-palette__empty" id="cmd-palette-empty" hidden>No matching pages or actions found.</div>
         </div>
         <div class="cmd-palette__foot">
-            <span>Navigation: <kbd class="cmd-palette__kbd">&uarr;</kbd> <kbd class="cmd-palette__kbd">&darr;</kbd> to browse, <kbd class="cmd-palette__kbd">&crarr;</kbd> to open</span>
+            <span>Navigation: <kbd class="cmd-palette__kbd">&uarr;</kbd> <kbd class="cmd-palette__kbd">&darr;</kbd> to
+                browse, <kbd class="cmd-palette__kbd">&crarr;</kbd> to open</span>
             <span>OSAS BEACON</span>
         </div>
     </div>
